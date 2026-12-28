@@ -17,14 +17,22 @@ function h(tag, props, ...kids) {
   return e;
 }
 const ICON = {
-  book: 'M12 6c-2-1.600-5-2-9-2v14c4 0 7 .4 9 2 2-1.600 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14', map: 'M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM9.500 9.500a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0',
-  plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', talk: 'M4 5h16v11H10l-5 4v-4H4z', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
-  invite: 'M6.500 8a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M3.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M19 8v6M16 11h6',
-  heart: 'M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.900a4.600 4.600 0 0 1 8.500 2.400C20.500 15.500 12 20.500 12 20.500z', play: 'M7 4v16l13-8z'
+  book: 'M5.500 4.500h13a1.500 1.500 0 0 1 1.500 1.500v12a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18V6a1.500 1.500 0 0 1 1.500-1.500zM4.300 16.500l4.700-4.700 4 4 2.500-2.500 4.300 4.200M15 9h.01',
+  map: 'M12 20.500s6.500-5.800 6.500-11a6.500 6.500 0 0 0-13 0c0 5.200 6.500 11 6.500 11zM9.700 9.500a2.300 2.300 0 1 0 4.600 0a2.300 2.300 0 1 0-4.600 0',
+  plus: 'M12 5.500v13M5.500 12h13', x: 'M6.500 6.500l11 11M17.500 6.500l-11 11', back: 'M14.500 5.500L8 12l6.500 6.500', next: 'M9.500 5.500L16 12l-6.500 6.500',
+  talk: 'M12 4.500a7.500 7.500 0 0 1 0 15c-1.200 0-2.400-.3-3.400-.8L4.500 19.500l.9-3.900A7.500 7.500 0 0 1 12 4.500z',
+  bin: 'M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7M10.300 11v4.500M13.700 11v4.500',
+  invite: 'M6.500 8.200a3.300 3.300 0 1 0 6.600 0a3.300 3.300 0 1 0-6.600 0M3.500 19.500c0-3.400 2.800-5.600 6.300-5.600s6.300 2.200 6.300 5.600M18.500 8.500v5M16 11h5',
+  home: 'M4 10.800L12 4l8 6.800V19a1 1 0 0 1-1 1h-4.500v-5.500h-5V20H5a1 1 0 0 1-1-1z',
+  add: 'M7.500 3.800h9a3.700 3.700 0 0 1 3.700 3.700v9a3.700 3.700 0 0 1-3.700 3.700h-9a3.700 3.700 0 0 1-3.700-3.700v-9a3.700 3.700 0 0 1 3.700-3.700zM12 8.200v7.600M8.200 12h7.600',
+  grid: 'M4 4h16v16H4zM4 9.330h16M4 14.660h16M9.330 4v16M14.660 4v16',
+  moon: 'M20 14.300A8.300 8.300 0 0 1 9.700 4a8.300 8.300 0 1 0 10.300 10.300z', tick: 'M5 12.500l4.500 4.500L19 7.500',
+  dots: 'M5.500 12h.01M12 12h.01M18.500 12h.01', stack: 'M8.500 4H18a2 2 0 0 1 2 2v9.500M4 8.500h10.500a1 1 0 0 1 1 1V20H5a1 1 0 0 1-1-1z', pause: 'M8.500 5.500v13M15.500 5.500v13',
+  heart: 'M12 19.800l-7.200-7.100a4.600 4.600 0 0 1 6.500-6.500l.7.700.7-.7a4.600 4.600 0 0 1 6.500 6.500z', play: 'M8 5.200v13.600L19 12z'
 };
 function icon(name, size = 24, fill = 'none', stroke = 'currentColor') {
   const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
-  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: size, height: size, fill, stroke, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': true })) s.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: size, height: size, fill, stroke, 'stroke-width': name === 'dots' ? 3 : 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'fill-rule': 'evenodd', 'aria-hidden': true })) s.setAttribute(k, v);
   p.setAttribute('d', ICON[name]); s.append(p); return s;
 }
 
@@ -40,8 +48,8 @@ if (!keep.get('who')) keep.set('who', uid());
 // ---- Talking to the journal
 const WHY = {
   link: 'This link no longer works. Ask your family for the new one.', 'not-allowed': 'Your link can look and comment, but not change this.', busy: 'Someone else is adding right now. Try again.',
-  gone: 'This moment has been removed.', type: 'Only photos and videos can be added.', size: 'That file is too big. Videos can be up to 600 MB.', 'drive-full': 'The Google Drive is full. Free up some space, then try again.',
-  offline: 'No connection. Check your signal, then try again.', full: 'This moment has all the comments it can hold.'
+  gone: 'This post has been removed.', type: 'Only photos and videos can be added.', size: 'That file is too big. Videos can be up to 600 MB.', 'drive-full': 'The Google Drive is full. Free up some space, then try again.',
+  offline: 'No connection. Check your signal, then try again.', full: 'This post has all the comments it can hold.'
 };
 class Problem extends Error { constructor(code) { super(code); this.code = code; } }
 const why = (e) => WHY[e && e.code] || 'That didn’t go through. Try again.';
@@ -72,22 +80,20 @@ const count = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
 const clock = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
 // ---- State
-let data = null, day = '', view = { v: 'journal' }, pin = '', add = null, say = '';
+let data = null, view = { v: 'journal' }, pin = '', add = null, say = '';
 const role = () => data && data.role;
 function days() {
   const set = new Set(data.moments.map((m) => m.taken.slice(0, 10)));
   for (let d = D(data.trip.start), n = 0; iso(d) <= data.trip.end && n < 60; d.setDate(d.getDate() + 1), n++) set.add(iso(d));
   return [...set].sort();
 }
-function firstDay() {
-  const all = days(), now = iso(new Date()), used = data.moments.map((m) => m.taken.slice(0, 10)).sort();
-  return all.includes(now) ? now : used.length ? used[used.length - 1] : all[0];
-}
+const live = (id) => data.moments.find((m) => m.id === id);
+const ofDay = (d) => data.moments.filter((m) => m.taken.startsWith(d));
 function dayName(d) {
   const md = d.slice(5);
   return md === '12-31' ? 'New Year’s Eve' : md === '01-01' ? 'New Year’s Day' : fmt(d, { weekday: 'long' });
 }
-const dayNumber = (d) => Math.round((D(d) - D(data.trip.start)) / 864e5) + 1;
+
 
 // ---- Pictures: fetched a few at a time, then kept on the phone
 const pics = new Map(), waiting = new Map(), missing = new Set();
@@ -101,8 +107,12 @@ function gotPic(id, blob, save) {
   if (save && store) store.put(picUrl(id), new Response(blob)).catch(() => {});
 }
 const near = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { near.unobserve(x.target); wantPic(x.target); } }), { rootMargin: '900px' });
-function photo(item, alt) {
+function retryPics() { missing.clear(); document.querySelectorAll('img[data-id]:not([src])').forEach((i) => { near.unobserve(i); near.observe(i); }); }
+// Photos keep their own shape, within reason. It is remembered so posts don't jump about.
+const shapes = new Map((() => { try { return JSON.parse(keep.get('shapes')) || []; } catch { return []; } })());
+function photo(item, alt, onshape) {
   const i = h('img', { alt, 'data-id': item.id });
+  if (onshape) { if (shapes.has(item.id)) onshape(shapes.get(item.id)); i.addEventListener('load', () => { const r = +Math.min(1.91, Math.max(3 / 4, i.naturalWidth / i.naturalHeight)).toFixed(3); if (shapes.get(item.id) !== r) { shapes.set(item.id, r); keep.set('shapes', JSON.stringify([...shapes].slice(-400))); onshape(r); } }); }
   if (pics.has(item.id)) i.src = pics.get(item.id); else { i.style.opacity = 0; near.observe(i); }
   return i;
 }
@@ -134,131 +144,237 @@ function blobOf(b64) { const s = atob(b64), a = new Uint8Array(s.length); for (l
 // ---- Small parts
 let toastTimer = 0;
 function toast(t) { $('#toast').textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, 4500); }
-const label = (m) => [m.by, m.place, m.taken.slice(11)].filter(Boolean).join(', ');
+const when = (m) => fmt(m.taken, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + ', ' + m.taken.slice(11);
 const altFor = (m) => (m.items[0].kind === 'video' ? 'Video' : 'Photo') + ' by ' + m.by + (m.place ? ' at ' + m.place : '');
+const span = () => [data.trip.start, data.trip.end].map((d) => fmt(d, { day: 'numeric', month: 'long' })).join(' to ');
+const TINTS = ['#B3415C', '#8A4FA3', '#5B5BC4', '#2F6DB5', '#1F7A7A', '#3B7A46', '#8A6414', '#A8502A'];
+function face(name, size = 32) {
+  const n = name.trim(), tint = TINTS[([...n.toLowerCase()].reduce((a, c) => (Math.imul(a, 31) + c.codePointAt(0)) >>> 0, 14) >>> 4) % TINTS.length];
+  return h('span', { class: 'face', 'aria-hidden': 'true', style: { background: tint, width: size + 'px', height: size + 'px', fontSize: size * 0.44 + 'px' } }, ([...n][0] || '?').toUpperCase());
+}
 function heart(m) {
-  return h('button', { class: 'act heart', type: 'button', 'aria-pressed': String(m.loved), 'aria-label': (m.loved ? 'Remove heart, ' : 'Send a heart, ') + m.hearts + ' so far', onclick: () => love(m) }, icon('heart', 24, m.loved ? '#D92B57' : 'none', '#D92B57'), m.hearts ? String(m.hearts) : null);
+  return h('button', { class: 'act', type: 'button', 'data-f': 'heart', 'aria-pressed': String(m.loved), 'aria-label': (m.loved ? 'Remove heart, ' : 'Send a heart, ') + m.hearts + ' so far', onclick: () => love(m.id) }, icon('heart', 26, m.loved ? 'currentColor' : 'none'), m.hearts ? h('span', {}, String(m.hearts)) : null);
 }
-async function love(m) {
+async function love(id) {
+  const m = live(id); if (!m) return;
   const on = !m.loved; m.loved = on; m.hearts += on ? 1 : -1; draw();
-  try { take(await ask('heart', { moment: m.id, on })); } catch (e) { m.loved = !on; m.hearts += on ? -1 : 1; draw(); toast(why(e)); }
+  try { take(await ask('heart', { moment: id, on })); } catch (e) { const n = live(id); if (n && n.loved === on) { n.loved = !on; n.hearts += on ? -1 : 1; draw(); } toast(why(e)); }
 }
+// Replace a small part of the screen without losing the keyboard's place.
+function swap(old, fresh) {
+  const f = old.contains(document.activeElement) && document.activeElement.dataset.f;
+  old.replaceWith(fresh); if (f) fresh.querySelector('[data-f="' + f + '"]')?.focus({ preventScroll: true });
+}
+const openAdd = () => { add = add || newAdd(); go({ v: 'add' }); };
 function bar() {
-  const tab = (v, i, t) => h('button', { class: 'tab', type: 'button', 'aria-current': view.v === v ? 'page' : null, onclick: () => view.v !== v && go({ v }) }, icon(i), t);
-  return h('nav', { class: 'bar', 'aria-label': 'Main' }, h('div', { class: 'wrap' }, tab('journal', 'book', 'Journal'), tab('map', 'map', 'Map'),
-    role() === 'trip' && h('button', { class: 'plus', type: 'button', 'aria-label': 'Add a moment', onclick: () => { add = add || newAdd(); go({ v: 'add' }); } }, icon('plus', 28))));
+  const tab = (v, i, t) => h('button', { class: 'tab', type: 'button', title: t, 'aria-current': under === v ? 'page' : null, onclick: () => { if (view.v !== v) go({ v }); else scrollTo({ top: 0, behavior: 'smooth' }); } }, icon(i, 27, under === v && i !== 'grid' ? 'currentColor' : 'none'), h('span', {}, t));
+  return h('nav', { class: 'bar', 'aria-label': 'Main' }, h('p', { class: 'brand' }, data.trip.title), tab('journal', 'home', 'Home'), tab('map', 'map', 'Map'),
+    role() === 'trip' && h('button', { class: 'tab', type: 'button', title: 'New post', onclick: openAdd }, icon('add', 27), h('span', {}, 'New post')), tab('album', 'grid', 'Album'));
 }
 
 // ---- Moving around (the phone's back button works)
-function go(v) { history.pushState(v, ''); view = v; draw(true); }
+let under = 'journal', scrolls = {}, cameFrom = null;
+const PAGES = { journal: journalPage, map: mapPage, album: albumPage };
+function go(v) { if (PAGES[view.v]) cameFrom = document.activeElement; history.pushState(v, ''); view = v; draw(true); }
 addEventListener('popstate', (e) => {
   if (view.v === 'add' && add && add.sending) { history.pushState(view, ''); return toast('Still sending. Keep this open.'); }
   view = e.state && e.state.v ? e.state : { v: 'journal' }; say = ''; closeSheet(); if (data) draw(true);
 });
-let under = 'journal', scrolls = {};
 function draw(moved) {
   if (!data) return;
-  const base = view.v === 'map' ? 'map' : view.v === 'journal' ? 'journal' : under;
-  if (moved && base !== under) scrolls[under] = scrollY;
-  const y = moved && base !== under ? scrolls[base] || 0 : scrollY;
-  under = base;
-  page.replaceChildren(base === 'map' ? mapPage() : journalPage(), bar());
-  document.body.classList.toggle('locked', view.v === 'moment' || view.v === 'add');
-  scrollTo(0, y);
-  if (view.v === 'moment') momentPage(moved);
+  const base = PAGES[view.v] ? view.v : under, had = page.firstChild && page.firstChild.dataset && page.firstChild.dataset.base;
+  if (had !== base) {
+    if (had) scrolls[had] = scrollY;
+    under = base; page.replaceChildren(PAGES[base](), bar()); if (base === 'journal') syncFeed(); scrollTo(0, scrolls[base] || 0);
+  } else if (base === 'journal') syncFeed();
+  else if (!moved) { const y = scrollY; page.replaceChildren(PAGES[base](), bar()); scrollTo(0, y); }
+  const covered = !PAGES[view.v];
+  document.body.classList.toggle('locked', covered); page.inert = covered;
+  if (view.v === 'moment') postPage(moved);
+  else if (view.v === 'story') storyPage(moved);
   else if (view.v === 'add') addPage();
-  else over.replaceChildren();
+  else { over.replaceChildren(); if (moved && cameFrom && cameFrom.isConnected) cameFrom.focus({ preventScroll: true }); }
 }
 
-// ---- Journal
+// ---- Home: the days along the top, then every post, newest first
 function journalPage() {
-  const all = days(); if (!all.includes(day)) day = firstDay();
-  const list = data.moments.filter((m) => m.taken.startsWith(day)), n = dayNumber(day), inTrip = day >= data.trip.start && day <= data.trip.end;
-  const span = [data.trip.start, data.trip.end].map((d) => fmt(d, { day: 'numeric', month: 'short' })).join(' to ');
-  return h('main', {},
-    h('header', { class: 'head' }, h('img', { src: 'panorama.svg', alt: '' }), h('div', { class: 'wrap' }, h('div', {}, h('h1', {}, data.trip.title), h('p', {}, span)),
-      role() === 'trip' && h('button', { class: 'round', type: 'button', 'aria-label': 'Invite family', onclick: inviteSheet }, icon('invite')))),
-    h('div', { class: 'days' }, h('div', { class: 'wrap', role: 'group', 'aria-label': 'Days' }, all.map((d) => h('button', { type: 'button', 'aria-pressed': String(d === day), 'aria-label': longDay(d), onclick: () => { day = d; const top = $('.head').offsetHeight; draw(); if (scrollY > top) scrollTo(0, top); } }, fmt(d, { weekday: 'short' }), h('b', {}, String(D(d).getDate())))))),
-    h('div', { class: 'feed wrap' },
-      h('div', { class: 'title' }, h('h2', {}, dayName(day)), h('p', { class: 'soft' }, [inTrip ? 'Day ' + n : longDay(day), list.length ? count(list.length, 'moment') : ''].filter(Boolean).join(', '))),
-      list.map(momentCard),
-      !list.length && h('div', { class: 'empty' }, h('h3', {}, 'Nothing here yet'), h('p', {}, role() === 'trip' ? 'Tap the plus button to add a photo or video from this day.' : 'New photos and videos will appear here.'))));
+  return h('main', { 'data-base': 'journal' },
+    h('header', { class: 'head' }, h('h1', {}, data.trip.title), h('button', { class: 'icon', type: 'button', 'aria-label': 'Light or dark mode', onclick: lookSheet }, icon('moon', 25)), role() === 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Invite family', onclick: inviteSheet }, icon('invite', 26))),
+    h('div', { class: 'column' }, h('div', { class: 'stories', id: 'stories' }), h('div', { id: 'feed' })));
 }
-function badge(m) {
-  const v = m.items.filter((i) => i.kind === 'video').length, p = m.items.length - v;
-  if (m.items.length === 1) return v ? h('span', { class: 'tag' }, icon('play', 16, '#FFC845', '#FFC845'), m.items[0].secs ? clock(m.items[0].secs) : 'Video') : null;
-  return h('span', { class: 'tag' }, [p && count(p, 'photo'), v && count(v, 'video')].filter(Boolean).join(', '));
+function stories() {
+  return h('div', { class: 'stories', id: 'stories', role: 'group', 'aria-label': 'Days' }, days().map((d) => {
+    const l = ofDay(d), last = l[l.length - 1], fresh = last && keep.get('seen ' + d) !== last.id;
+    return h('button', { class: 'story' + (fresh ? ' fresh' : ''), type: 'button', 'data-f': d, 'aria-label': longDay(d) + ', ' + (last ? count(l.length, 'post') + (fresh ? ', new' : '') : 'nothing yet'),
+      onclick: () => last ? go({ v: 'story', day: d }) : toast('Nothing from ' + dayName(d) + ' yet') },
+      h('span', { class: 'ring' }, last ? photo(last.items[0], '') : h('b', {}, fmt(d, { day: 'numeric' }))), h('span', {}, fmt(d, { weekday: 'short', day: 'numeric' }).replace(',', '')));
+  }));
 }
-function momentCard(m) {
-  const open = () => go({ v: 'moment', id: m.id });
-  return h('article', { class: 'moment', id: 'm-' + m.id },
-    h('button', { class: 'shot', type: 'button', 'aria-label': 'Open ' + (m.text || altFor(m)), onclick: open }, photo(m.items[0], altFor(m)), badge(m)),
-    h('div', { class: 'under' }, h('div', {}, m.text && h('p', { class: 'say' }, m.text), h('p', { class: 'by' }, label(m))), heart(m),
-      h('button', { class: 'act', type: 'button', 'aria-label': count(m.comments.length, 'comment'), onclick: open }, icon('talk'), m.comments.length ? String(m.comments.length) : null)));
+// Only what changed is redrawn, so a playing video or a half-swiped post is left alone.
+function syncFeed() {
+  const feed = $('#feed'), list = [...data.moments].reverse(), ids = new Set(list.map((m) => m.id)), days = $('#stories');
+  const mark = JSON.stringify([data.trip.start, data.trip.end, list.map((m) => [m.id, keep.get('seen ' + m.taken.slice(0, 10))])]);
+  if (days.dataset.mark !== mark) { const x = days.scrollLeft, n = stories(); n.dataset.mark = mark; swap(days, n); n.scrollLeft = x; }
+  [...feed.children].forEach((c) => { if (!ids.has(c.dataset.id)) c.remove(); });
+  list.forEach((m, k) => {
+    let a = [...feed.children].find((c) => c.dataset.id === m.id);
+    if (!a) a = post(m);
+    if (feed.children[k] !== a) feed.insertBefore(a, feed.children[k] || null);
+    const sig = JSON.stringify([m.loved, m.hearts, m.comments, m.text, opened.has(m.id)]);
+    if (a.dataset.sig !== sig) { a.dataset.sig = sig; swap(a.lastChild, below(m, a.dots)); }
+  });
+  if (!list.length) feed.append(h('div', { class: 'empty' }, h('span', { class: 'disc' }, icon('book', 34)), h('h2', {}, 'No posts yet'), h('p', { class: 'soft' }, role() === 'trip' ? 'Your photos and videos will appear here.' : 'New photos and videos will appear here as they are added.'),
+    role() === 'trip' && h('button', { class: 'text', type: 'button', onclick: openAdd }, 'Share the first photo')));
+}
+const opened = new Set();
+function post(m) {
+  const r = reel(m), a = h('article', { class: 'post', id: 'm-' + m.id, 'data-id': m.id, 'aria-label': 'Post by ' + m.by }, who(m), r.box, h('div', {}));
+  a.dots = r.dots; r.ready(0); return a;
+}
+const who = (m) => h('header', { class: 'who' }, face(m.by), h('div', {}, h('p', {}, h('b', {}, m.by), h('time', { datetime: m.taken }, when(m))), m.place && h('p', { class: 'at' }, m.place)),
+  role() === 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Options for this post by ' + m.by, onclick: () => optionSheet(m.id) }, icon('dots')));
+const acts = (m, dots) => h('div', { class: 'acts' }, heart(m), h('button', { class: 'act', type: 'button', 'data-f': 'talk', 'aria-label': m.comments.length ? count(m.comments.length, 'comment') : 'Write a comment', onclick: () => view.v === 'moment' ? $('.write input').focus() : go({ v: 'moment', id: m.id, talk: true }) }, icon('talk', 26), m.comments.length ? h('span', {}, String(m.comments.length)) : null), dots);
+function below(m, dots) {
+  const all = [...m.text], short = all.length > 140 && !opened.has(m.id), n = m.comments.length, talk = () => go({ v: 'moment', id: m.id, talk: true });
+  return h('div', { class: 'below' }, acts(m, dots),
+    m.text && h('p', { class: 'cap' }, h('b', {}, m.by), ' ', short ? all.slice(0, 110).join('').trimEnd() + '… ' : m.text, short && h('button', { class: 'more', type: 'button', onclick: () => { opened.add(m.id); draw(); } }, 'more')),
+    n > 2 && h('button', { class: 'all', type: 'button', 'data-f': 'all', onclick: talk }, 'View all ' + n + ' comments'),
+    m.comments.slice(-2).map((c) => h('p', { class: 'line' }, h('b', {}, c.name), ' ', c.text)));
+}
+// Photos side by side: swipe, or use the arrows with a mouse. Tap opens, two taps send a heart.
+function reel(m, full) {
+  const id = m.id, n = m.items.length, many = n > 1, box = h('div', { class: 'reel' });
+  let timer = 0, last = 0;
+  const tap = (k) => (e) => {
+    if (!e.detail && !full) return go({ v: 'moment', id, at: k });
+    if (e.timeStamp - last < 300) { clearTimeout(timer); last = 0; const pop = h('span', { class: 'burst' }, icon('heart', 96, 'currentColor', 'none')); pop.addEventListener('animationend', () => pop.remove()); box.append(pop); if (!live(id)?.loved) love(id); return; }
+    last = e.timeStamp; if (!full) timer = setTimeout(() => { if (PAGES[view.v]) go({ v: 'moment', id, at: k }); }, 300);
+  };
+  const slide = (i, k) => {
+    const img = photo(i, altFor(m) + (many ? ', ' + (k + 1) + ' of ' + n : ''), k ? null : (r) => { box.style.aspectRatio = r; });
+    if (i.kind !== 'video') return full ? h('div', { class: 'slide', onclick: tap(k) }, img) : h('button', { class: 'slide', type: 'button', onclick: tap(k) }, img);
+    const s = h('div', { class: 'slide' }, img, playButton(i, () => s), i.secs ? h('span', { class: 'secs' }, clock(i.secs)) : null); return s;
+  };
+  const slides = h('div', { class: 'slides', tabindex: many && full ? 0 : null }, m.items.map(slide)); box.append(slides);
+  if (!many) return { box, ready() {} };
+  const at = () => Math.round(slides.scrollLeft / (slides.clientWidth || 1)), turn = (by) => () => slides.scrollTo({ left: (at() + by) * slides.clientWidth, behavior: 'smooth' });
+  const dots = n < 9 ? h('div', { class: 'dots', 'aria-hidden': 'true' }, m.items.map(() => h('i', {}))) : null, badge = h('span', { class: 'count' });
+  const prev = h('button', { class: 'turn prev', type: 'button', 'aria-label': 'Previous', onclick: turn(-1) }, icon('back', 18)), next = h('button', { class: 'turn next', type: 'button', 'aria-label': 'Next', onclick: turn(1) }, icon('next', 18));
+  let now = -1;
+  const tell = (k) => {
+    if (k === now) return; now = k; badge.textContent = k + 1 + '/' + n; prev.disabled = !k; next.disabled = k === n - 1;
+    if (dots) [...dots.children].forEach((d, j) => d.classList.toggle('on', j === k));
+    if (box.isConnected) ahead();
+  };
+  // Fetch the next photo before it is swiped to.
+  const ahead = () => { const i = slides.children[now + 1]?.querySelector('img'); if (i && !i.hasAttribute('src')) { near.unobserve(i); wantPic(i); } };
+  slides.children[0].querySelector('img').addEventListener('load', () => { if (now === 0) ahead(); });
+  slides.addEventListener('scroll', () => tell(at()), { passive: true }); box.append(badge, prev, next);
+  return { box, dots, ready(k) { if (k) slides.scrollLeft = k * slides.clientWidth; tell(k); } };
+}
+function playButton(i, spot, onplay) {
+  return h('button', { class: 'play', type: 'button', 'aria-label': 'Play video', onclick: () => {
+    if (!i.plays) return toast('This video is safe in Google Drive, but can’t be played here.');
+    if (onplay) onplay();
+    spot().replaceChildren(h('iframe', { src: 'https://drive.google.com/file/d/' + encodeURIComponent(i.id) + '/preview', allow: 'autoplay; fullscreen', allowfullscreen: true, title: 'Video' }));
+    toast('New videos can take a few minutes before they play.');
+  } }, icon('play', 30, 'currentColor', 'none'));
 }
 
-// ---- One moment
-function momentPage(moved) {
-  const m = data.moments.find((x) => x.id === view.id);
-  if (!m) { over.replaceChildren(); view = { v: under }; history.replaceState(view, ''); document.body.classList.remove('locked'); return toast(WHY.gone); }
-  const info = () => h('div', { class: 'info', id: 'info' }, h('div', {}, h('h2', {}, m.text || altFor(m)), h('p', { class: 'soft' }, label(m))), heart(m), role() === 'trip' && h('button', { class: 'act', type: 'button', 'aria-label': 'Remove this moment', onclick: () => removeSheet(m) }, icon('bin')));
-  const talk = () => h('div', { class: 'talk', id: 'talk' }, m.comments.map((c) => h('div', {}, h('span', { class: 'face', 'aria-hidden': 'true' }, [...c.name][0].toUpperCase()), h('div', { class: 'words' }, h('b', {}, c.name), h('p', {}, c.text)),
-    c.mine && h('button', { type: 'button', onclick: async () => { try { take(await ask('uncomment', { moment: m.id, id: c.id })); } catch (e) { toast(why(e)); } } }, 'Delete'))));
-  if (!moved && $('#info') && over.firstChild.dataset.id === m.id) { $('#info').replaceWith(info()); $('#talk').replaceWith(talk()); return; }
-  const slide = (i) => {
-    const s = h('div', { class: 'slide' }, photo(i, altFor(m)));
-    if (i.kind === 'video') s.append(h('button', { class: 'play', type: 'button', 'aria-label': 'Play video', onclick: () => {
-      if (!i.plays) return toast('This video is safe in Google Drive, but can’t be played here.');
-      s.replaceChildren(h('iframe', { src: 'https://drive.google.com/file/d/' + encodeURIComponent(i.id) + '/preview', allow: 'autoplay; fullscreen', allowfullscreen: true, title: 'Video' }));
-      toast('New videos can take a few minutes before they play.');
-    } }, icon('play', 32, '#FFC845', '#FFC845')));
-    return s;
-  };
-  const box = h('input', { type: 'text', 'aria-label': 'Write a comment', placeholder: 'Write a comment', maxlength: 600, enterkeyhint: 'send', value: say, oninput: (e) => { say = e.target.value; } });
-  const send = h('button', { type: 'submit' }, 'Send');
-  const many = m.items.length > 1;
-  over.replaceChildren(h('div', { role: 'dialog', 'aria-label': 'Moment', 'data-id': m.id },
-    h('div', { class: 'scroll' }, h('div', { class: 'strip' }, h('button', { class: 'round back', type: 'button', 'aria-label': 'Back to the journal', onclick: () => history.back() }, icon('back')), h('div', { class: 'slides', tabindex: many ? 0 : null }, m.items.map(slide)), many && h('span', { class: 'tag', id: 'place' }, '1 of ' + m.items.length)), h('div', { class: 'wrap' }, info(), talk())),
+// ---- One post with its comments. From the comment button it opens as a sheet on phones.
+function postPage(moved) {
+  const m = live(view.id);
+  if (!m) { over.replaceChildren(); view = { v: under }; history.replaceState(view, ''); document.body.classList.remove('locked'); page.inert = false; return toast(WHY.gone); }
+  const line = (name, text, cut) => h('div', {}, face(name), h('div', { class: 'words' }, h('p', {}, h('b', {}, name), ' ', text), cut));
+  const talk = () => h('div', { class: 'talk', id: 'talk' }, m.text && line(m.by, m.text), m.comments.map((c) => line(c.name, c.text, c.mine && h('button', { type: 'button', onclick: async () => { try { take(await ask('uncomment', { moment: m.id, id: c.id })); } catch (e) { toast(why(e)); } } }, 'Delete'))),
+    !m.comments.length && h('p', { class: 'soft none' }, 'No comments yet. Write the first one.'));
+  const open = over.querySelector('[data-id]');
+  if (!moved && open && open.dataset.id === m.id) { swap(open.querySelector('.acts'), acts(m, open.dots)); swap($('#talk'), talk()); return; }
+  const box = h('input', { type: 'text', 'aria-label': 'Write a comment', placeholder: 'Add a comment', maxlength: 600, enterkeyhint: 'send', value: say, oninput: (e) => { say = e.target.value; send.disabled = !say.trim(); } });
+  const send = h('button', { class: 'text', type: 'submit', disabled: !say.trim() }, 'Post'), r = reel(m, true), leave = () => history.back();
+  const card = h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': view.talk ? 'Comments' : 'Post', 'data-id': m.id, 'data-talk': view.talk, tabindex: -1 },
+    h('div', { class: 'top' }, h('button', { class: 'icon', type: 'button', 'aria-label': 'Back', onclick: leave }, icon(view.talk ? 'x' : 'back')), h('h1', {}, view.talk ? 'Comments' : 'Post')),
+    h('div', { class: 'scroll' }, who(m), r.box, acts(m, r.dots), talk()),
     h('form', { class: 'write', onsubmit: async (e) => {
-      e.preventDefault(); const text = box.value.trim(); if (!text || send.disabled) return;
-      send.disabled = true; const id = box.dataset.id = box.dataset.id || uid();
-      try { const out = await ask('comment', { moment: m.id, id, text }); box.value = say = ''; delete box.dataset.id; take(out); } catch (err) { toast(why(err)); }
-      send.disabled = false;
-    } }, box, send)));
-  if (many) $('.slides').addEventListener('scroll', (e) => { const el = e.target; $('#place').textContent = Math.round(el.scrollLeft / el.clientWidth) + 1 + ' of ' + m.items.length; }, { passive: true });
+      e.preventDefault(); const text = box.value.trim(); if (!text || box.readOnly) return;
+      box.readOnly = send.disabled = true; const id = box.dataset.id = box.dataset.id || uid();
+      try { const out = await ask('comment', { moment: m.id, id, text }); box.value = say = ''; delete box.dataset.id; take(out); const l = $('#talk'); if (l) l.lastChild.scrollIntoView({ block: 'nearest' }); } catch (err) { toast(why(err)); }
+      box.readOnly = false; send.disabled = !box.value.trim();
+    } }, face(keep.get('name')), box, send));
+  card.dots = r.dots;
+  over.replaceChildren(h('div', { class: 'veil', onclick: leave }), h('button', { class: 'icon shut', type: 'button', 'aria-label': 'Close', onclick: leave }, icon('x', 28)), card);
+  r.ready(view.at || 0); card.focus({ preventScroll: true });
+}
+
+// ---- A day as a story
+let held = false;
+function storyPage(moved) {
+  const all = ofDay(view.day).flatMap((m) => m.items.map((i) => ({ id: m.id, i })));
+  if (!all.length) { view = { v: under }; history.replaceState(view, ''); return draw(true); }
+  if (!moved && $('.tale')) { const b = $('.tale .act'), m = live(b.dataset.id); if (m) swap(b, storyHeart(m)); return; }
+  if (moved) held = false;
+  const k = Math.min(view.at || 0, all.length - 1), m = live(all[k].id), i = all[k].i;
+  const jump = (v) => { view = v; history.replaceState(view, ''); storyPage(true); };
+  const later = days().filter((d) => d > view.day && ofDay(d).length)[0], leave = () => { if (view.v === 'story') { view = { v: 'leaving' }; history.back(); } };
+  const next = () => k + 1 < all.length ? jump({ ...view, at: k + 1 }) : later ? jump({ v: 'story', day: later }) : leave();
+  const prev = () => { if (k) jump({ ...view, at: k - 1 }); };
+  if (k === all.length - 1) keep.set('seen ' + view.day, m.id);
+  const stop = (on) => { held = on; tale.classList.toggle('held', on); const n = h('button', { class: 'icon', type: 'button', 'data-f': 'pause', 'aria-label': on ? 'Carry on' : 'Pause', onclick: () => stop(!held) }, icon(on ? 'play' : 'pause', 22, on ? 'currentColor' : 'none')); swap(tale.querySelector('[data-f=pause]'), n); };
+  let t0 = 0;
+  const zone = (cls, label, act) => h('button', { class: 'zone ' + cls, type: 'button', 'aria-label': label, onpointerdown: (e) => { t0 = e.timeStamp; tale.classList.add('press'); }, onpointerup: () => tale.classList.remove('press'), onpointercancel: () => tale.classList.remove('press'), onpointerleave: () => tale.classList.remove('press'), onclick: (e) => { if (e.detail && e.timeStamp - t0 > 350) return; act(); } });
+  const img = photo(i, altFor(m)), pane = h('div', { class: 'pane' }, img), run = () => tale.classList.add('run');
+  const tale = h('div', { class: 'tale', role: 'dialog', 'aria-modal': 'true', 'aria-label': dayName(view.day), tabindex: -1 }, pane, zone('prev', 'Previous', prev), zone('next', 'Next', next),
+    h('div', { class: 'parts', 'aria-hidden': 'true' }, all.map((x, j) => h('i', { class: j < k ? 'full' : j === k ? 'now' : '' }, h('b', { onanimationend: next })))),
+    h('header', {}, face(m.by), h('p', {}, h('b', {}, m.by), h('span', {}, dayName(view.day) + ', ' + m.taken.slice(11)), m.place && h('span', { class: 'at' }, m.place)),
+      h('button', { class: 'icon', type: 'button', 'data-f': 'pause', 'aria-label': 'Pause', onclick: () => stop(!held) }, icon('pause', 22)), h('button', { class: 'icon', type: 'button', 'aria-label': 'Close', onclick: leave }, icon('x', 28))),
+    i.kind === 'video' && playButton(i, () => pane, () => { stop(true); tale.classList.add('playing'); }),
+    h('footer', {}, m.text ? h('p', {}, m.text) : h('span', {}), storyHeart(m), h('button', { class: 'act', type: 'button', 'aria-label': 'Comments', onclick: () => go({ v: 'moment', id: m.id, talk: true }) }, icon('talk', 28))));
+  over.replaceChildren(tale); if (held) stop(true);
+  img.addEventListener('load', run); if (img.complete && img.naturalWidth) run();
+  const after = all[k + 1]; if (after && !pics.has(after.i.id)) wantPic(photo(after.i, ''));
+  tale.focus({ preventScroll: true });
+}
+function storyHeart(m) { const b = heart(m); b.dataset.id = m.id; b.querySelector('span')?.remove(); return b; }
+
+// ---- Album: everything at a glance
+function albumPage() {
+  const list = [...data.moments].reverse(), files = list.flatMap((m) => m.items), clips = files.filter((i) => i.kind === 'video').length, stat = (n, t) => h('p', {}, h('b', {}, String(n)), t);
+  return h('main', { class: 'album', 'data-base': 'album' }, h('header', { class: 'head' }, h('h1', {}, 'Album')),
+    h('div', { class: 'column wide' }, h('div', { class: 'profile' }, h('span', { class: 'ring' }, list.length ? photo(list[0].items[0], '') : h('b', {}, icon('book', 30))), h('div', { class: 'stats' }, stat(list.length, list.length === 1 ? 'post' : 'posts'), stat(files.length - clips, files.length - clips === 1 ? 'photo' : 'photos'), stat(clips, clips === 1 ? 'video' : 'videos')),
+      h('div', { class: 'bio' }, h('b', {}, data.trip.title), h('p', {}, span())), role() === 'trip' && h('button', { class: 'second', type: 'button', onclick: inviteSheet }, 'Invite family')),
+    list.length ? h('div', { class: 'tiles' }, list.map((m) => h('button', { type: 'button', 'aria-label': 'Open ' + (m.text || altFor(m)), onclick: () => go({ v: 'moment', id: m.id }) }, photo(m.items[0], ''), (m.items.length > 1 || m.items[0].kind === 'video') && icon(m.items.length > 1 ? 'stack' : 'play', 20, m.items.length > 1 ? 'none' : 'currentColor'))))
+      : h('div', { class: 'empty' }, h('p', { class: 'soft' }, 'Every photo and video will be collected here.'))));
 }
 
 // ---- Adding
-const newAdd = () => ({ files: [], text: '', place: '', other: false, day: '', sending: false, reading: false, bad: '', done: '', ids: {} });
+const newAdd = () => ({ files: [], text: '', place: '', other: false, day: '', sending: false, reading: false, bad: '', ids: {} });
 function closeAdd() { add.files.forEach((f) => f.url && URL.revokeObjectURL(f.url)); add = null; }
 function addPage() {
   if (!add) add = newAdd();
   const a = add, names = data.trip.places.map((p) => p.name), used = [...new Set(data.moments.map((m) => m.place).filter(Boolean).reverse())];
-  const top = [...new Set([...(a.place && !a.other ? [a.place] : []), ...used, ...names])].slice(0, 4);
-  if (a.done) return over.replaceChildren(h('div', { class: 'full', role: 'dialog', 'aria-label': 'Added' }, h('div', { class: 'art' }, h('img', { src: 'panorama.svg', alt: '' })), h('div', { class: 'body wrap' }, h('h2', {}, a.many ? 'Added to the journal' : 'Added to ' + dayName(a.done)), h('p', {}, 'Your family can see it now, and the originals are in Google Drive.'),
-    h('button', { class: 'main', type: 'button', onclick: () => { day = a.done; closeAdd(); under = 'journal'; view = { v: 'journal' }; history.replaceState(view, ''); draw(true); const first = $('.moment:last-of-type'); if (first) first.scrollIntoView({ block: 'center' }); } }, 'See it in the journal'),
-    h('button', { class: 'plain', type: 'button', onclick: () => { closeAdd(); addPage(); } }, 'Add another'))));
+  const top = [...new Set([...(a.place && !a.other ? [a.place] : []), ...used, ...names])].slice(0, 5);
   const pickFiles = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, hidden: true, onchange: (e) => readFiles([...e.target.files]) });
   const pick = () => pickFiles.click();
   const dates = [...new Set(a.files.map((f) => f.taken.slice(0, 10)))], mixed = !a.day && dates.length > 1, shown = a.day || (mixed ? '' : dates[0]) || '';
+  const strip = $('#over .picks'), x = strip ? strip.scrollLeft : 0;
   const foot = a.sending ? [h('p', { id: 'progress', role: 'status' }, a.note || 'Starting'), h('div', { class: 'meter' }, h('i', { id: 'meter', style: { width: (a.part || 0) * 100 + '%' } })), h('p', { class: 'soft' }, 'Keep this screen open until it finishes.')]
-    : [a.bad && h('p', { class: 'bad', role: 'alert' }, a.bad), !a.bad && a.files.length > 0 && h('p', { class: 'soft' }, mixed ? 'Each one goes to the day it was taken' : 'Goes to ' + longDay(shown)),
-      h('button', { class: 'main', type: 'button', disabled: !a.files.length || a.reading, onclick: sendAll }, a.bad ? 'Try again' : a.files.length > 1 ? 'Add ' + a.files.length + ' to the journal' : 'Add to the journal')];
+    : [a.bad && h('p', { class: 'bad', role: 'alert' }, a.bad),
+      h('button', { class: 'main', type: 'button', disabled: !a.files.length || a.reading, onclick: sendAll }, a.bad ? 'Try again' : 'Share')];
   const old = $('#over .scroll'), y = old ? old.scrollTop : 0;
-  over.replaceChildren(h('div', { role: 'dialog', 'aria-label': 'Add a moment' }, pickFiles,
-    h('div', { class: 'top' }, h('h1', {}, 'Add a moment'), !a.sending && h('button', { class: 'round', type: 'button', 'aria-label': 'Close', onclick: () => history.back() }, icon('x'))),
-    h('div', { class: 'scroll', inert: a.sending }, h('div', { class: 'wrap' },
-      a.files.length || a.reading ? h('div', { class: 'picks' }, a.files.map((f) => h('div', {}, f.url ? h('img', { src: f.url, alt: f.file.name }) : icon(f.kind === 'video' ? 'play' : 'book', 28), h('button', { class: 'drop', type: 'button', 'aria-label': 'Leave out ' + f.file.name, onclick: () => { a.files = a.files.filter((x) => x !== f); a.bad = ''; addPage(); } }, h('span', {}, icon('x', 16))))),
-        a.reading ? h('div', { role: 'status' }, 'Wait') : a.files.length < 20 && h('button', { class: 'more', type: 'button', 'aria-label': 'Choose more', onclick: pick }, icon('plus', 28)))
-        : h('button', { class: 'pick', type: 'button', onclick: pick }, icon('plus', 40), 'Choose photos or videos'),
-      h('div', { class: 'form' },
-        h('label', {}, 'What happened?', h('textarea', { placeholder: 'A few words, if you like', maxlength: 600, value: a.text, oninput: (e) => { a.text = e.target.value; } })),
-        h('fieldset', {}, h('legend', {}, 'Where?'), h('div', { class: 'chips' }, top.map((p) => h('button', { type: 'button', 'aria-pressed': String(!a.other && a.place === p), onclick: () => { a.place = !a.other && a.place === p ? '' : p; a.other = false; addPage(); } }, p)),
-          h('button', { type: 'button', 'aria-pressed': String(a.other), onclick: () => { a.other = !a.other; a.place = ''; addPage(); if (a.other) $('#other').focus(); } }, 'Somewhere else')),
-          a.other && h('input', { type: 'text', id: 'other', 'aria-label': 'Name of the place', placeholder: 'Name of the place', maxlength: 60, value: a.place, oninput: (e) => { a.place = e.target.value; } })),
-        a.files.length > 0 && h('label', {}, mixed ? 'Or put them all on one day' : 'Day', h('input', { type: 'date', value: shown, onchange: (e) => { a.day = e.target.value; addPage(); } }))))),
-    h('div', { class: 'foot' }, h('div', { class: 'wrap', style: { width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' } }, foot))));
-  $('#over .scroll').scrollTop = y;
+  over.replaceChildren(h('div', { class: 'veil' }), h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'New post', 'data-add': true }, pickFiles,
+    h('div', { class: 'top' }, a.sending ? h('span', { class: 'icon' }) : h('button', { class: 'icon', type: 'button', 'aria-label': 'Close', onclick: () => history.back() }, icon('x', 28)), h('h1', {}, 'New post')),
+    h('div', { class: 'scroll', inert: a.sending }, a.files.length || a.reading ? [
+      h('div', { class: 'picks' }, a.files.map((f) => h('div', {}, f.url ? h('img', { src: f.url, alt: f.file.name }) : icon(f.kind === 'video' ? 'play' : 'book', 28), h('button', { class: 'drop', type: 'button', 'aria-label': 'Leave out ' + f.file.name, onclick: () => { a.files = a.files.filter((g) => g !== f); a.bad = ''; addPage(); } }, h('span', {}, icon('x', 14))))),
+        a.reading ? h('div', { class: 'wait', role: 'status', 'aria-label': 'Getting your files ready' }) : a.files.length < 20 && h('button', { class: 'plus', type: 'button', 'aria-label': 'Choose more', onclick: pick }, icon('plus', 28))),
+      h('label', { class: 'say' }, face(keep.get('name')), h('span', {}, h('b', {}, keep.get('name')), h('textarea', { 'aria-label': 'Caption', placeholder: 'Write a caption', maxlength: 600, value: a.text, oninput: (e) => { a.text = e.target.value; } }))),
+      h('fieldset', {}, h('legend', {}, 'Add a place'), h('div', { class: 'chips' }, top.map((p) => h('button', { type: 'button', 'aria-pressed': String(!a.other && a.place === p), onclick: () => { a.place = !a.other && a.place === p ? '' : p; a.other = false; addPage(); } }, p)),
+        h('button', { type: 'button', 'aria-pressed': String(a.other), onclick: () => { a.other = !a.other; a.place = ''; addPage(); if (a.other) $('#other').focus(); } }, 'Somewhere else')),
+        a.other && h('input', { type: 'text', id: 'other', 'aria-label': 'Name of the place', placeholder: 'Name of the place', maxlength: 60, value: a.place, oninput: (e) => { a.place = e.target.value; } })),
+      a.files.length > 0 && h('label', { class: 'date' }, h('span', {}, 'Day'), h('input', { type: 'date', value: shown, onchange: (e) => { a.day = e.target.value; addPage(); } })),
+      mixed && h('p', { class: 'soft note' }, 'These were taken on different days, so each day becomes its own post. Pick a date to keep them together.')]
+      : h('div', { class: 'pick' }, icon('book', 72), h('h2', {}, 'Share photos and videos'), h('p', { class: 'soft' }, 'Up to 20 at a time'), h('button', { class: 'main', type: 'button', onclick: pick }, 'Choose from this device'))),
+    (a.files.length || a.reading || a.bad) && h('div', { class: 'foot' }, foot)));
+  $('#over .scroll').scrollTop = y; if ($('#over .picks')) $('#over .picks').scrollLeft = x;
 }
 async function readFiles(list) {
   const a = add; if (!list.length) return;
@@ -324,6 +440,7 @@ async function sendAll() {
   let awake = null; const stay = async () => { try { if (document.visibilityState === 'visible') awake = await navigator.wakeLock.request('screen'); } catch { /* optional */ } };
   stay(); document.addEventListener('visibilitychange', stay);
   const leaving = (e) => { e.preventDefault(); }; addEventListener('beforeunload', leaving);
+  let sent = '';
   try {
     const when = (f) => a.day ? a.day + f.taken.slice(10) : f.taken;
     let n = 0;
@@ -336,12 +453,15 @@ async function sendAll() {
       out = await ask('post', { id, items: g.map((f) => ({ up: f.up, secs: f.secs })), text: a.text, place: a.place.trim(), taken: when(g[0]) });
       const m = out.moments.find((x) => x.id === id); if (m) m.items.forEach((i, k) => { if (g[k] && g[k].small) gotPic(i.id, g[k].small, true); });
     }
-    data = out; remember(); a.many = Object.keys(groups).length > 1; a.done = Object.keys(groups).sort().pop();
+    data = out; remember(); sent = Object.keys(groups).sort().pop();
   } catch (e) { a.bad = e.code === 'unreadable' ? 'One of the files can’t be read any more. Leave it out and choose it again.' : why(e); }
   a.sending = false; document.removeEventListener('visibilitychange', stay); removeEventListener('beforeunload', leaving);
   try { await awake?.release(); } catch { /* already released */ }
-  draw();
+  if (!sent) return draw();
+  closeAdd(); view = { v: 'journal' }; history.replaceState(view, ''); cameFrom = null; draw(true);
+  showPost(a.ids[sent]); toast('Shared');
 }
+const showPost = (id) => { const p = document.getElementById('m-' + id); if (p && !p.previousSibling) scrollTo(0, 0); else if (p) p.scrollIntoView({ block: 'center' }); };
 async function sendOne(f, taken, show) {
   show();
   if (!f.up) { const s = await ask('start', { size: f.file.size, mime: f.file.type, taken, name: f.file.name, by: keep.get('name') }); f.up = s.up; f.sent = 0; }
@@ -356,56 +476,79 @@ async function sendOne(f, taken, show) {
 // ---- Map
 function mapPage() {
   const by = new Map(); data.moments.forEach((m) => { if (m.place) by.set(m.place, [...(by.get(m.place) || []), m]); });
-  const known = data.trip.places.filter((p) => by.has(p.name)), others = [...by.keys()].filter((n) => !known.some((p) => p.name === n));
-  if (!by.has(pin)) pin = data.moments.filter((m) => m.place).map((m) => m.place).pop() || '';
-  const path = data.moments.map((m) => known.find((p) => p.name === m.place)).filter(Boolean).filter((p, i, a) => p !== a[i - 1]);
-  const line = path.map((p, i) => { if (!i) return `M${p.x} ${p.y}`; const q = path[i - 1]; return `Q${(p.x + q.x) / 2 - (p.y - q.y) * 0.18} ${(p.y + q.y) / 2 + (p.x - q.x) * 0.18} ${p.x} ${p.y}`; }).join('');
-  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 390 430'); svg.setAttribute('aria-hidden', 'true');
-  const draw1 = (o) => { const p = document.createElementNS(ns, 'path'); Object.entries(o).forEach(([k, v]) => p.setAttribute(k, v)); svg.append(p); };
-  draw1({ fill: '#6FB9A8', d: 'M55 145C48 100 105 72 150 86C178 62 222 50 248 72C290 78 338 96 348 145C358 192 346 232 326 266C296 296 258 268 234 288C206 308 192 340 162 366C134 380 104 354 110 312C114 274 90 258 80 226C70 200 60 178 55 145ZM232 348C246 324 280 332 290 356C298 390 272 416 250 404C228 392 222 370 232 348ZM316 316C334 306 354 320 350 340C342 356 318 352 312 338Z' });
-  draw1({ fill: '#2E7F73', d: 'M88 150C120 110 160 118 176 150C196 128 226 136 232 168C200 196 120 198 88 150Z' });
-  if (line) draw1({ fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-dasharray': '2 11', d: line });
-  const here = by.get(pin), choose = (n) => () => { pin = n; draw(); };
-  const last = (l) => l[l.length - 1];
-  return h('main', { class: 'map' }, h('div', { class: 'wrap' }, h('h1', {}, 'Where we’ve been'),
-    h('div', { class: 'land' }, svg, known.map((p) => h('button', { class: 'pin', type: 'button', 'aria-pressed': String(p.name === pin), style: { left: p.x / 3.9 + '%', top: p.y / 4.3 + '%' }, onclick: choose(p.name) }, h('span', { class: 'dot' }, photo(last(by.get(p.name)).items[0], '')), h('b', {}, p.name)))),
-    here ? h('section', { class: 'card', 'aria-live': 'polite' }, h('span', { class: 'shot' }, photo(last(here).items[0], '')), h('div', {}, h('h2', {}, pin), h('p', { class: 'soft' }, count(here.length, 'moment') + ', ' + [...new Set(here.map((m) => fmt(m.taken, { weekday: 'long' })))].join(' and ')),
-      h('button', { class: 'plain', type: 'button', onclick: () => { day = here[0].taken.slice(0, 10); go({ v: 'journal' }); const el = document.getElementById('m-' + here[0].id); if (el) el.scrollIntoView({ block: 'center' }); } }, 'Open in the journal')))
-      : h('section', { class: 'card' }, h('p', {}, 'Places appear here once a moment has one.')),
-    others.length > 0 && h('div', { class: 'others' }, h('p', {}, 'Other places'), h('div', { class: 'chips' }, others.map((n) => h('button', { type: 'button', 'aria-pressed': String(n === pin), onclick: choose(n) }, n))))));
+  const map = data.trip.map, spots = data.trip.places, last = (l) => l[l.length - 1];
+  const show = (n) => () => { go({ v: 'journal' }); showPost(last(by.get(n)).id); };
+  // Names sit left of the dot on the east side, unless another place is in the way.
+  const left = (p) => p.x / map.w * 390 + 24 + p.name.length * 7 > 390 || (p.x > map.w * 0.55 && !spots.some((q) => q.x < p.x && Math.abs(q.y - p.y) < 25));
+  let land = null;
+  if (map) {
+    land = h('div', {}, h('div', { class: 'land' }, coast(map), spots.map((p) => {
+      const on = by.has(p.name), at = { class: 'pin' + (on ? '' : ' not') + (left(p) ? ' left' : ''), style: { left: p.x / map.w * 100 + '%', top: p.y / map.h * 100 + '%' } };
+      return on ? h('button', { ...at, type: 'button', onclick: show(p.name) }, h('i', {}, photo(last(by.get(p.name)).items[0], '')), p.name) : h('span', at, h('i', {}), p.name);
+    })), h('p', { class: 'credit' }, 'Map data from ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap')));
+  }
+  const list = [...by].map(([n, l]) => h('button', { class: 'row', type: 'button', onclick: show(n) }, h('span', { class: 'thumb' }, photo(last(l).items[0], '')), h('span', {}, h('b', {}, n), h('span', { class: 'soft' }, count(l.length, 'post') + ', ' + [...new Set(l.map((m) => fmt(m.taken, { weekday: 'long' })))].join(' and '))), icon('next', 20)));
+  return h('main', { class: 'places', 'data-base': 'map' }, h('header', { class: 'head' }, h('h1', {}, 'Map')), h('div', { class: 'column wide' }, h('div', { class: 'both' }, land, h('div', { class: 'list' }, list.length ? list : h('p', { class: 'soft none' }, 'Places you add to a post are listed here.')))));
+}
+function coast(map) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${map.w} ${map.h}`); svg.setAttribute('aria-hidden', 'true');
+  const put = (o) => { const p = document.createElementNS(ns, 'path'); Object.entries(o).forEach(([k, v]) => p.setAttribute(k, v)); svg.append(p); };
+  put({ class: 'island', d: map.shape, transform: `scale(${map.scale})`, 'stroke-width': 1 / map.scale });
+  return svg;
 }
 
 // ---- Sheets
 function closeSheet() { sheet.replaceChildren(); }
 function openSheet(title, ...kids) {
   $('#toast').textContent = '';
-  sheet.replaceChildren(h('div', { class: 'shade', onclick: (e) => { if (e.target === e.currentTarget) closeSheet(); } }, h('div', { class: 'sheet', role: 'dialog', 'aria-label': title }, h('header', {}, h('h2', {}, title), h('button', { class: 'round', type: 'button', 'aria-label': 'Close', onclick: closeSheet }, icon('x'))), kids)));
+  sheet.replaceChildren(h('div', { class: 'shade', onclick: (e) => { if (e.target === e.currentTarget) closeSheet(); } }, h('div', { class: 'sheet', role: 'dialog', 'aria-label': title }, h('header', {}, h('h2', {}, title), h('button', { class: 'icon', type: 'button', 'aria-label': 'Close', onclick: closeSheet }, icon('x'))), kids)));
   sheet.querySelector('button').focus({ preventScroll: true });
 }
+function lookSheet() {
+  const row = (v, t) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(look.pick === v), onclick: () => { look.set(v); lookSheet(); sheet.querySelector('[aria-checked=true]').focus({ preventScroll: true }); } }, t, look.pick === v && icon('tick', 22));
+  openSheet('Appearance', h('div', { class: 'options', role: 'radiogroup', 'aria-label': 'Appearance' }, row('', 'Same as this device'), row('light', 'Light'), row('dark', 'Dark')));
+}
 function inviteSheet() {
-  const url = (k) => location.origin + location.pathname + '#' + k;
-  const row = (who, can, k) => { const b = h('button', { type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(url(k)); b.textContent = 'Copied'; } catch { b.replaceWith(h('input', { type: 'text', readonly: true, 'aria-label': who + ' link', value: url(k), onfocus: (e) => e.target.select() })); } } }, 'Copy link'); return h('div', { class: 'link' }, h('div', {}, h('b', {}, who), h('p', { class: 'soft' }, can)), b); };
-  openSheet('Invite family', row('On the trip', 'Can add photos and videos', data.keys.trip), row('At home', 'Can look, heart and comment', data.keys.home), h('p', { class: 'soft' }, 'Anyone who has a link can open the journal, so only send it to family.'));
+  const url = (k) => location.origin + location.pathname + '#' + k, share = navigator.share && matchMedia('(pointer:coarse)').matches;
+  const row = (who, can, k) => {
+    const copy = async () => { try { await navigator.clipboard.writeText(url(k)); b.textContent = 'Copied'; } catch { b.replaceWith(h('input', { type: 'text', readonly: true, 'aria-label': who + ' link', value: url(k), onfocus: (e) => e.target.select() })); } };
+    const send = async () => { try { await navigator.share({ title: data.trip.title + ' journal', url: url(k) }); } catch (e) { if (e.name !== 'AbortError') copy(); } };
+    const b = h('button', { class: 'second small', type: 'button', onclick: share ? send : copy }, share ? 'Share' : 'Copy link');
+    return h('div', { class: 'link' }, h('div', {}, h('b', {}, who), h('p', { class: 'soft' }, can)), b);
+  };
+  openSheet('Invite family', row('On the trip', 'Can add photos and videos', data.keys.trip), row('At home', 'Can look, heart and comment', data.keys.home), h('p', { class: 'soft' }, 'Anyone with a link can open the journal, so only send it to family.'));
+}
+function optionSheet(id) {
+  const m = live(id); if (!m) return;
+  openSheet('Post by ' + m.by, h('div', { class: 'options' }, view.v !== 'moment' && h('button', { type: 'button', onclick: () => { closeSheet(); go({ v: 'moment', id }); } }, 'View post'), h('button', { class: 'red', type: 'button', onclick: () => removeSheet(m) }, 'Remove post')));
 }
 function removeSheet(m) {
-  const b = h('button', { class: 'main', type: 'button', onclick: async () => {
+  const b = h('button', { class: 'main stop', type: 'button', onclick: async () => {
     b.disabled = true; b.textContent = 'Removing';
-    try { const out = await ask('remove', { id: m.id }); closeSheet(); data = out; remember(); history.back(); toast('Removed. The files are in the Drive bin for 30 days.'); } catch (e) { b.disabled = false; b.textContent = 'Remove'; toast(why(e)); }
+    try { const out = await ask('remove', { id: m.id }); closeSheet(); data = out; remember(); if (view.v === 'moment') history.back(); else draw(); toast('Removed. The files are in the Drive bin for 30 days.'); } catch (e) { b.disabled = false; b.textContent = 'Remove'; toast(why(e)); }
   } }, 'Remove');
-  openSheet('Remove this moment?', h('p', {}, 'It disappears from the journal for everyone. Its files move to the Google Drive bin.'), b);
+  openSheet('Remove this post?', h('p', { class: 'soft' }, 'It disappears from the journal for everyone. Its files move to the Google Drive bin.'), b);
 }
 
 // ---- Opening the journal
-function screen(title, ...kids) { over.replaceChildren(); page.replaceChildren(h('main', { class: 'full' }, h('div', { class: 'art' }, h('img', { src: 'panorama.svg', alt: '' }), h('div', { class: 'wrap' }, h('h1', {}, title))), h('div', { class: 'body wrap' }, kids))); }
+function screen(title, ...kids) { over.replaceChildren(); page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, h('div', {}, h('img', { class: 'logo', src: 'icon.svg', alt: '' }), h('h1', {}, title)), kids))); }
+function loading() {
+  const bone = (width, height, marginTop) => h('div', { class: 'bone', style: { width, height, marginTop } });
+  over.replaceChildren(); page.replaceChildren(h('main', { class: 'opening', role: 'status', 'aria-label': 'Opening the journal' }, bone('130px', '24px', '16px'), h('div', { class: 'row4' }, [0, 1, 2, 3].map(() => h('div', { class: 'bone disc' }))), h('div', { class: 'row4' }, h('div', { class: 'bone disc tiny' }), bone('120px', '14px', '9px')), h('div', { class: 'bone big' }), bone('60%', '14px', '16px'), bone('40%', '14px', '10px')));
+}
 function linkScreen(note) {
-  const i = h('input', { type: 'text', autocapitalize: 'none', autocomplete: 'off', placeholder: 'Paste the link here' });
-  screen('Open your family link', h('p', {}, note || 'Tap the link your family sent you, or paste it here.'), h('label', {}, 'Family link', i), h('button', { class: 'main', type: 'button', onclick: () => { const k = i.value.trim().split('#').pop(); if (k.length > 19) { location.hash = k; } else toast('That doesn’t look like a family link.'); } }, 'Open the journal'));
+  const i = h('input', { type: 'text', autocapitalize: 'none', autocomplete: 'off', 'aria-label': 'Family link', placeholder: 'Paste the link here' });
+  screen('Open your family link', h('p', {}, note || 'Tap the link your family sent you, or paste it here.'), i, h('button', { class: 'main', type: 'button', onclick: () => { const k = i.value.trim().split('#').pop(); if (k.length > 19) { location.hash = k; } else toast('That doesn’t look like a family link.'); } }, 'Open the journal'));
 }
 function joinScreen() {
-  const i = h('input', { type: 'text', maxlength: 40, autocomplete: 'nickname', enterkeyhint: 'go', placeholder: role() === 'trip' ? 'Mum, Dad, Sis' : 'Grandma, Uncle, Auntie' });
+  const i = h('input', { type: 'text', maxlength: 40, autocomplete: 'nickname', enterkeyhint: 'go', 'aria-label': 'Your name', placeholder: role() === 'trip' ? 'Your name, like Mum or Dad' : 'Your name, like Grandma' });
   const ok = () => { if (!i.value.trim()) return i.focus(); keep.set('name', i.value.trim()); scrollTo(0, 0); draw(true); };
   i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); });
-  screen('Come along to ' + data.trip.title, h('p', {}, role() === 'trip' ? 'Add photos and videos each day, and your family at home can follow along.' : 'See each day of our holiday as it happens. Send a heart or leave a comment any time.'), h('label', {}, 'What should we call you?', i), h('button', { class: 'main', type: 'button', onclick: ok }, 'Open the journal'), h('p', { class: 'small' }, 'No account or password. Please keep the link within the family.'));
+  const seen = data.moments[data.moments.length - 1], cover = seen ? photo(seen.items[0], '') : data.trip.map ? coast(data.trip.map) : null;
+  over.replaceChildren();
+  page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, cover && h('span', { class: 'ring' + (seen ? '' : ' isle') }, cover), h('div', {}, h('h1', {}, data.trip.title), h('p', { class: 'soft' }, span())),
+    h('p', {}, role() === 'trip' ? 'Share photos and videos with the family.' : 'See the family’s photos and videos from the holiday.'), i, h('button', { class: 'main', type: 'button', onclick: ok }, 'Continue'), h('p', { class: 'soft' }, 'No account or password needed. Please keep the link within the family.'))));
 }
 const remember = () => keep.set('last', JSON.stringify({ key, data }));
 function take(out) {
@@ -418,16 +561,16 @@ async function open() {
   if (!location.hash) history.replaceState(view, '', '#' + key); else history.replaceState(view, '');
   try { const l = JSON.parse(keep.get('last')); if (l.key === key) data = l.data; } catch { /* first visit */ }
   const mine = key, start = () => { document.title = data.trip.title + ' journal'; if (keep.get('name')) draw(true); else joinScreen(); };
-  if (data) start(); else screen('Family journal', h('p', { role: 'status' }, 'Opening'));
+  if (data) start(); else loading();
   try { const out = await ask('load'); if (key !== mine) return; keep.set('key', key); if (data) take(out); else { data = out; remember(); start(); } }
   catch (e) {
     if (e.code === 'link') { keep.set('key', ''); keep.set('last', ''); data = null; return linkScreen(WHY.link); }
     if (data) toast('Showing what was saved on this phone.'); else screen('Family journal', h('p', {}, why(e)), h('button', { class: 'main', type: 'button', onclick: open }, 'Try again'));
   }
 }
-async function refresh() { if (!data || !keep.get('name') || document.visibilityState !== 'visible' || (add && add.sending)) return; const k = key; if (missing.size) { missing.clear(); if (view.v !== 'add') draw(); } try { const out = await ask('load', {}, 1); if (k === key && !(add && add.sending)) take(out); } catch { /* next time */ } }
+async function refresh() { if (!data || !keep.get('name') || document.visibilityState !== 'visible' || (add && add.sending)) return; const k = key; if (missing.size) retryPics(); try { const out = await ask('load', {}, 1); if (k === key && !(add && add.sending)) take(out); } catch { /* next time */ } }
 setInterval(refresh, 60000);
 document.addEventListener('visibilitychange', refresh);
 addEventListener('hashchange', open);
-addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (sheet.firstChild) closeSheet(); else if (view.v === 'moment' || (view.v === 'add' && !(add && add.sending))) history.back(); });
+addEventListener('keydown', (e) => { if (view.v === 'story' && !sheet.firstChild && /^Arrow(Left|Right)$/.test(e.key)) return $(e.key === 'ArrowLeft' ? '.zone.prev' : '.zone.next').click(); if (e.key !== 'Escape') return; if (sheet.firstChild) closeSheet(); else if (view.v === 'moment' || view.v === 'story' || (view.v === 'add' && !(add && add.sending))) history.back(); });
 open();
