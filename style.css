@@ -98,7 +98,7 @@ svg{display:block;flex:none}
 .full{min-height:100dvh;background:var(--sea);color:#fff}
 #over>.full{background:var(--sea);overflow-y:auto}
 .full .art{position:relative;flex:none;height:min(48dvh,430px);min-height:240px;background:linear-gradient(var(--aqua) 80%,var(--sea) 80%);overflow:hidden}
-.full .art img{position:absolute;left:50%;bottom:-2px;height:70%;min-width:100%;object-fit:cover;transform:translateX(-52%)}
+.full .art img{position:absolute;left:50%;bottom:-2px;height:70%;min-width:104.5%;object-fit:cover;transform:translateX(-52%)}
 .full .art .wrap{position:relative;padding:calc(36px + var(--t)) 24px 0;color:var(--ink)}
 .full .art h1{font-size:40px;line-height:1.02;text-wrap:balance}
 .full .body{padding:20px 24px calc(28px + var(--b));display:flex;flex-direction:column;gap:18px;width:100%}
