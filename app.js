@@ -27,6 +27,8 @@ const ICON = {
   add: 'M7.500 3.800h9a3.700 3.700 0 0 1 3.700 3.700v9a3.700 3.700 0 0 1-3.700 3.700h-9a3.700 3.700 0 0 1-3.700-3.700v-9a3.700 3.700 0 0 1 3.700-3.700zM12 8.200v7.600M8.200 12h7.600',
   grid: 'M4 4h16v16H4zM4 9.330h16M4 14.660h16M9.330 4v16M14.660 4v16',
   moon: 'M20 14.300A8.300 8.300 0 0 1 9.700 4a8.300 8.300 0 1 0 10.300 10.300z', tick: 'M5 12.500l4.500 4.500L19 7.500',
+  camera: 'M4.500 7.500h3L9 5h6l1.500 2.500h3A1.500 1.500 0 0 1 21 9v8.500a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500V9a1.500 1.500 0 0 1 1.500-1.500zM8.700 13a3.300 3.300 0 1 0 6.600 0a3.300 3.300 0 1 0-6.600 0',
+  film: 'M4.500 6.500h9A1.500 1.500 0 0 1 15 8v8a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 3 16V8a1.500 1.500 0 0 1 1.500-1.500zM15 10.700l6-3.400v9.400l-6-3.400',
   dots: 'M5.500 12h.01M12 12h.01M18.500 12h.01', stack: 'M8.500 4H18a2 2 0 0 1 2 2v9.500M4 8.500h10.500a1 1 0 0 1 1 1V20H5a1 1 0 0 1-1-1z', pause: 'M8.500 5.500v13M15.500 5.500v13',
   heart: 'M12 19.800l-7.200-7.100a4.600 4.600 0 0 1 6.500-6.500l.7.700.7-.7a4.600 4.600 0 0 1 6.500 6.500z', play: 'M8 5.200v13.600L19 12z'
 };
@@ -43,27 +45,31 @@ const keep = {
   set(k, v) { mem[k] = v; try { localStorage.setItem('journal ' + k, v); } catch { /* private browsing */ } }
 };
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
-if (!keep.get('who')) keep.set('who', uid());
 
 // ---- Talking to the journal
 const WHY = {
   link: 'This link no longer works. Ask your family for the new one.', 'not-allowed': 'Your link can look and comment, but not change this.', busy: 'Someone else is adding right now. Try again.',
   gone: 'This post has been removed.', type: 'Only photos and videos can be added.', size: 'That file is too big. Videos can be up to 600 MB.', 'drive-full': 'The Google Drive is full. Free up some space, then try again.',
+  login: 'You’ve been logged out. Log in again to carry on.', match: 'That name and PIN don’t match. Check both, then try again.', locked: 'Too many wrong PINs. Wait 15 minutes, then try again.',
+  taken: 'Someone already uses that name. Add an initial or surname, or log in if it’s you.', name: 'Enter your name.', pin: 'Your PIN needs 6 digits.', 'pin-easy': 'That PIN is easy to guess. Choose a different one.', 'pin-old': 'Your current PIN isn’t right.', 'no-person': 'That person is no longer in the journal.', crowded: 'The journal has as many people as it can hold.',
   offline: 'No connection. Check your signal, then try again.', full: 'This post has all the comments it can hold.'
 };
 class Problem extends Error { constructor(code) { super(code); this.code = code; } }
 const why = (e) => WHY[e && e.code] || 'That didn’t go through. Try again.';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-let key = '';
+// The link key only lets someone join. After that a phone holds its own login token.
+let key = '', token = '';
+const me = () => data.me;
 async function ask(what, more = {}, tries = 4) {
   for (let n = 1; ; n++) {
     let out = null;
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 120000);
     try {
-      const r = await fetch(window.JOURNAL_API, { method: 'POST', body: JSON.stringify({ k: key, do: what, who: keep.get('who'), name: keep.get('name'), ...more }), signal: stop.signal });
+      const r = await fetch(window.JOURNAL_API, { method: 'POST', body: JSON.stringify({ k: token || key, do: what, ...more }), signal: stop.signal });
       out = await r.json();
     } catch { out = null; } finally { clearTimeout(t); }
     if (out && !out.error) return out;
+    if (out && out.error === 'login' && token) { forget(); loginScreen(WHY.login); throw new Problem('login'); }
     const again = !out || out.error === 'busy' || out.error === 'drive';
     if (!again || n >= tries) throw new Problem(out ? out.error : 'offline');
     await wait(900 * n * n);
@@ -146,7 +152,7 @@ let toastTimer = 0;
 function toast(t) { $('#toast').textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, 4500); }
 const when = (m) => fmt(m.taken, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + ', ' + m.taken.slice(11);
 const altFor = (m) => (m.items[0].kind === 'video' ? 'Video' : 'Photo') + ' by ' + m.by + (m.place ? ' at ' + m.place : '');
-const span = () => [data.trip.start, data.trip.end].map((d) => fmt(d, { day: 'numeric', month: 'long' })).join(' to ');
+const span = (trip = data.trip) => [trip.start, trip.end].map((d) => fmt(d, { day: 'numeric', month: 'long' })).join(' to ');
 const TINTS = ['#B3415C', '#8A4FA3', '#5B5BC4', '#2F6DB5', '#1F7A7A', '#3B7A46', '#8A6414', '#A8502A'];
 function face(name, size = 32) {
   const n = name.trim(), tint = TINTS[([...n.toLowerCase()].reduce((a, c) => (Math.imul(a, 31) + c.codePointAt(0)) >>> 0, 14) >>> 4) % TINTS.length];
@@ -165,7 +171,8 @@ function swap(old, fresh) {
   const f = old.contains(document.activeElement) && document.activeElement.dataset.f;
   old.replaceWith(fresh); if (f) fresh.querySelector('[data-f="' + f + '"]')?.focus({ preventScroll: true });
 }
-const openAdd = () => { add = add || newAdd(); go({ v: 'add' }); };
+const addScreen = () => { add = add || newAdd(); if (view.v !== 'add') go({ v: 'add' }); };
+const openAdd = () => { if (handheld() && !(add && add.files.length)) sourceSheet(); else addScreen(); };
 function bar() {
   const tab = (v, i, t) => h('button', { class: 'tab', type: 'button', title: t, 'aria-current': under === v ? 'page' : null, onclick: () => { if (view.v !== v) go({ v }); else scrollTo({ top: 0, behavior: 'smooth' }); } }, icon(i, 27, under === v && i !== 'grid' ? 'currentColor' : 'none'), h('span', {}, t));
   return h('nav', { class: 'bar', 'aria-label': 'Main' }, h('p', { class: 'brand' }, data.trip.title), tab('journal', 'home', 'Home'), tab('map', 'map', 'Map'),
@@ -199,7 +206,7 @@ function draw(moved) {
 // ---- Home: the days along the top, then every post, newest first
 function journalPage() {
   return h('main', { 'data-base': 'journal' },
-    h('header', { class: 'head' }, h('h1', {}, data.trip.title), h('button', { class: 'icon', type: 'button', 'aria-label': 'Light or dark mode', onclick: lookSheet }, icon('moon', 25)), role() === 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Invite family', onclick: inviteSheet }, icon('invite', 26))),
+    h('header', { class: 'head' }, h('h1', {}, data.trip.title), h('button', { class: 'icon', type: 'button', 'aria-label': 'Light or dark mode', onclick: lookSheet }, icon('moon', 25)), role() === 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Invite family', onclick: inviteSheet }, icon('invite', 26)), h('button', { class: 'icon', type: 'button', 'aria-label': 'Your account', onclick: accountSheet }, face(me().name, 28))),
     h('div', { class: 'column' }, h('div', { class: 'stories', id: 'stories' }), h('div', { id: 'feed' })));
 }
 function stories() {
@@ -300,7 +307,7 @@ function postPage(moved) {
       box.readOnly = send.disabled = true; const id = box.dataset.id = box.dataset.id || uid();
       try { const out = await ask('comment', { moment: m.id, id, text }); box.value = say = ''; delete box.dataset.id; take(out); const l = $('#talk'); if (l) l.lastChild.scrollIntoView({ block: 'nearest' }); } catch (err) { toast(why(err)); }
       box.readOnly = false; send.disabled = !box.value.trim();
-    } }, face(keep.get('name')), box, send));
+    } }, face(me().name), box, send));
   card.dots = r.dots;
   over.replaceChildren(h('div', { class: 'veil', onclick: leave }), h('button', { class: 'icon shut', type: 'button', 'aria-label': 'Close', onclick: leave }, icon('x', 28)), card);
   r.ready(view.at || 0); card.focus({ preventScroll: true });
@@ -348,31 +355,44 @@ function albumPage() {
 
 // ---- Adding
 const newAdd = () => ({ files: [], text: '', place: '', other: false, day: '', sending: false, reading: false, bad: '', ids: {} });
+// The phone's own camera and album do the work, so nothing here needs camera permission.
+const handheld = () => matchMedia('(pointer:coarse)').matches;
+const picker = h('input', { type: 'file', id: 'picker', hidden: true, onchange: () => { const l = [...picker.files]; picker.value = ''; if (!l.length || !data) return; closeSheet(); addScreen(); readFiles(l); } });
+document.body.append(picker);
+function choose(accept, camera) {
+  picker.accept = accept; picker.multiple = !camera;
+  if (camera) picker.setAttribute('capture', 'environment'); else picker.removeAttribute('capture');
+  picker.click();
+}
+function sourceSheet() {
+  const way = (i, t, accept, camera) => h('button', { class: 'way', type: 'button', onclick: () => { choose(accept, camera); closeSheet(); } }, icon(i, 26), t);
+  openSheet(add && add.files.length ? 'Add more' : 'New post', h('div', { class: 'options' }, way('camera', 'Take a photo', 'image/*', true), way('film', 'Record a video', 'video/*', true), way('book', 'Choose from album', 'image/*,video/*')),
+    h('p', { class: 'soft' }, 'Photos and videos taken here go to the journal. They may not be kept in your phone’s album.'));
+}
 function closeAdd() { add.files.forEach((f) => f.url && URL.revokeObjectURL(f.url)); add = null; }
 function addPage() {
   if (!add) add = newAdd();
   const a = add, names = data.trip.places.map((p) => p.name), used = [...new Set(data.moments.map((m) => m.place).filter(Boolean).reverse())];
   const top = [...new Set([...(a.place && !a.other ? [a.place] : []), ...used, ...names])].slice(0, 5);
-  const pickFiles = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, hidden: true, onchange: (e) => readFiles([...e.target.files]) });
-  const pick = () => pickFiles.click();
+  const pick = () => { if (handheld()) sourceSheet(); else choose('image/*,video/*'); };
   const dates = [...new Set(a.files.map((f) => f.taken.slice(0, 10)))], mixed = !a.day && dates.length > 1, shown = a.day || (mixed ? '' : dates[0]) || '';
   const strip = $('#over .picks'), x = strip ? strip.scrollLeft : 0;
   const foot = a.sending ? [h('p', { id: 'progress', role: 'status' }, a.note || 'Starting'), h('div', { class: 'meter' }, h('i', { id: 'meter', style: { width: (a.part || 0) * 100 + '%' } })), h('p', { class: 'soft' }, 'Keep this screen open until it finishes.')]
     : [a.bad && h('p', { class: 'bad', role: 'alert' }, a.bad),
       h('button', { class: 'main', type: 'button', disabled: !a.files.length || a.reading, onclick: sendAll }, a.bad ? 'Try again' : 'Share')];
   const old = $('#over .scroll'), y = old ? old.scrollTop : 0;
-  over.replaceChildren(h('div', { class: 'veil' }), h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'New post', 'data-add': true }, pickFiles,
+  over.replaceChildren(h('div', { class: 'veil' }), h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'New post', 'data-add': true },
     h('div', { class: 'top' }, a.sending ? h('span', { class: 'icon' }) : h('button', { class: 'icon', type: 'button', 'aria-label': 'Close', onclick: () => history.back() }, icon('x', 28)), h('h1', {}, 'New post')),
     h('div', { class: 'scroll', inert: a.sending }, a.files.length || a.reading ? [
       h('div', { class: 'picks' }, a.files.map((f) => h('div', {}, f.url ? h('img', { src: f.url, alt: f.file.name }) : icon(f.kind === 'video' ? 'play' : 'book', 28), h('button', { class: 'drop', type: 'button', 'aria-label': 'Leave out ' + f.file.name, onclick: () => { a.files = a.files.filter((g) => g !== f); a.bad = ''; addPage(); } }, h('span', {}, icon('x', 14))))),
-        a.reading ? h('div', { class: 'wait', role: 'status', 'aria-label': 'Getting your files ready' }) : a.files.length < 20 && h('button', { class: 'plus', type: 'button', 'aria-label': 'Choose more', onclick: pick }, icon('plus', 28))),
-      h('label', { class: 'say' }, face(keep.get('name')), h('span', {}, h('b', {}, keep.get('name')), h('textarea', { 'aria-label': 'Caption', placeholder: 'Write a caption', maxlength: 600, value: a.text, oninput: (e) => { a.text = e.target.value; } }))),
+        a.reading ? h('div', { class: 'wait', role: 'status', 'aria-label': 'Getting your files ready' }) : a.files.length < 20 && h('button', { class: 'plus', type: 'button', 'aria-label': 'Add more', onclick: pick }, icon('plus', 28))),
+      h('label', { class: 'say' }, face(me().name), h('span', {}, h('b', {}, me().name), h('textarea', { 'aria-label': 'Caption', placeholder: 'Write a caption', maxlength: 600, value: a.text, oninput: (e) => { a.text = e.target.value; } }))),
       h('fieldset', {}, h('legend', {}, 'Add a place'), h('div', { class: 'chips' }, top.map((p) => h('button', { type: 'button', 'aria-pressed': String(!a.other && a.place === p), onclick: () => { a.place = !a.other && a.place === p ? '' : p; a.other = false; addPage(); } }, p)),
         h('button', { type: 'button', 'aria-pressed': String(a.other), onclick: () => { a.other = !a.other; a.place = ''; addPage(); if (a.other) $('#other').focus(); } }, 'Somewhere else')),
         a.other && h('input', { type: 'text', id: 'other', 'aria-label': 'Name of the place', placeholder: 'Name of the place', maxlength: 60, value: a.place, oninput: (e) => { a.place = e.target.value; } })),
       a.files.length > 0 && h('label', { class: 'date' }, h('span', {}, 'Day'), h('input', { type: 'date', value: shown, onchange: (e) => { a.day = e.target.value; addPage(); } })),
       mixed && h('p', { class: 'soft note' }, 'These were taken on different days, so each day becomes its own post. Pick a date to keep them together.')]
-      : h('div', { class: 'pick' }, icon('book', 72), h('h2', {}, 'Share photos and videos'), h('p', { class: 'soft' }, 'Up to 20 at a time'), h('button', { class: 'main', type: 'button', onclick: pick }, 'Choose from this device'))),
+      : h('div', { class: 'pick' }, icon('book', 72), h('h2', {}, 'Share photos and videos'), h('p', { class: 'soft' }, 'Up to 20 at a time'), h('button', { class: 'main', type: 'button', onclick: pick }, handheld() ? 'Add photos or videos' : 'Choose from this device'))),
     (a.files.length || a.reading || a.bad) && h('div', { class: 'foot' }, foot)));
   $('#over .scroll').scrollTop = y; if ($('#over .picks')) $('#over .picks').scrollLeft = x;
 }
@@ -464,7 +484,7 @@ async function sendAll() {
 const showPost = (id) => { const p = document.getElementById('m-' + id); if (p && !p.previousSibling) scrollTo(0, 0); else if (p) p.scrollIntoView({ block: 'center' }); };
 async function sendOne(f, taken, show) {
   show();
-  if (!f.up) { const s = await ask('start', { size: f.file.size, mime: f.file.type, taken, name: f.file.name, by: keep.get('name') }); f.up = s.up; f.sent = 0; }
+  if (!f.up) { const s = await ask('start', { size: f.file.size, mime: f.file.type, taken, file: f.file.name }); f.up = s.up; f.sent = 0; }
   while (!f.ready) {
     const r = await ask('chunk', { up: f.up, from: f.sent, data: await b64(f.file.slice(f.sent, f.sent + PIECE)) }, 6);
     if (r.done) { f.ready = true; f.sent = f.file.size; } else f.sent = r.next;
@@ -517,7 +537,48 @@ function inviteSheet() {
     const b = h('button', { class: 'second small', type: 'button', onclick: share ? send : copy }, share ? 'Share' : 'Copy link');
     return h('div', { class: 'link' }, h('div', {}, h('b', {}, who), h('p', { class: 'soft' }, can)), b);
   };
-  openSheet('Invite family', row('On the trip', 'Can add photos and videos', data.keys.trip), row('At home', 'Can look, heart and comment', data.keys.home), h('p', { class: 'soft' }, 'Anyone with a link can open the journal, so only send it to family.'));
+  openSheet('Invite family', row('On the trip', 'Can add photos and videos', data.keys.trip), row('At home', 'Can look, heart and comment', data.keys.home), h('p', { class: 'soft' }, 'Each person opens the link once to choose a name and PIN. Only send it to family.'));
+}
+function accountSheet() {
+  const row = (t, act) => h('button', { type: 'button', onclick: act }, t);
+  openSheet('Your account', h('div', { class: 'who-am-i' }, face(me().name, 44), h('div', {}, h('b', {}, me().name), h('p', { class: 'soft' }, role() === 'trip' ? 'Can add photos and videos' : 'Can look, heart and comment'))),
+    h('div', { class: 'options' }, row('Change PIN', pinSheet), me().boss && row('People', peopleSheet), h('button', { class: 'red', type: 'button', onclick: async (e) => { e.target.disabled = true; try { await ask('logout', {}, 1); } catch { /* this phone still forgets */ } forget(); loginScreen(); } }, 'Log out')));
+}
+function pinSheet() {
+  const old = pinField('Current PIN', 'current-password'), fresh = pinField('New PIN', 'new-password'), bad = h('p', { class: 'bad', role: 'alert' }), b = h('button', { class: 'main', type: 'submit' }, 'Save PIN');
+  openSheet('Change PIN', h('form', { class: 'form', onsubmit: async (e) => {
+    e.preventDefault(); if (b.disabled) return;
+    if (old.input.value.length !== 6) { bad.textContent = WHY.pin; return old.input.focus(); }
+    if (fresh.input.value.length !== 6) { bad.textContent = WHY.pin; return fresh.input.focus(); }
+    b.disabled = true; bad.textContent = '';
+    try { await ask('pin', { old: old.input.value, fresh: fresh.input.value }, 1); closeSheet(); toast('PIN changed. Your other devices are logged out.'); } catch (err) { bad.textContent = why(err); b.disabled = false; }
+  } }, h('input', { type: 'text', autocomplete: 'username', value: me().name, hidden: true }), old.box, fresh.box, bad, b));
+  old.input.focus({ preventScroll: true });
+}
+async function peopleSheet() {
+  openSheet('People', h('p', { class: 'soft', role: 'status' }, 'Loading'));
+  const mark = sheet.firstChild; let list;
+  try { list = (await ask('people')).people; } catch (e) { if (sheet.firstChild === mark) { closeSheet(); toast(why(e)); } return; }
+  if (sheet.firstChild !== mark) return;
+  const body = (x) => [face(x.name, 36), h('span', {}, h('b', {}, x.name), h('span', { class: 'soft' }, x.boss ? 'Organiser, you' : x.role === 'trip' ? 'On the trip' : 'At home'))];
+  openSheet('People', h('div', { class: 'people' }, list.map((x) => x.boss ? h('div', { class: 'row' }, body(x)) : h('button', { class: 'row', type: 'button', onclick: () => personSheet(x) }, body(x), icon('next', 20)))), list.length < 2 && h('p', { class: 'soft' }, 'Family appear here once they open their link and join.'));
+}
+function personSheet(x) {
+  const fresh = async (e) => {
+    const b = e.target; b.disabled = true;
+    try {
+      const { pin } = await ask('reset', { to: x.name });
+      openSheet('New PIN for ' + x.name, h('p', { class: 'digits' }, pin.slice(0, 3) + ' ' + pin.slice(3)), h('p', { class: 'soft' }, 'Tell them this PIN now, because it isn’t shown again. They log in with it, then can change it in their account.'), h('button', { class: 'second', type: 'button', onclick: closeSheet }, 'Done'));
+    } catch (err) { b.disabled = false; toast(why(err)); }
+  };
+  openSheet(x.name, h('div', { class: 'options' }, h('button', { type: 'button', onclick: fresh }, 'Give a new PIN', h('span', { class: 'soft' }, 'For a forgotten PIN. Logs out their devices.')), h('button', { class: 'red', type: 'button', onclick: () => dropSheet(x) }, 'Remove from the journal')));
+}
+function dropSheet(x) {
+  const b = h('button', { class: 'main stop', type: 'button', onclick: async () => {
+    b.disabled = true; b.textContent = 'Removing';
+    try { await ask('drop', { to: x.name }); toast('Removed ' + x.name); peopleSheet(); } catch (e) { b.disabled = false; b.textContent = 'Remove'; toast(why(e)); }
+  } }, 'Remove');
+  openSheet('Remove ' + x.name + '?', h('p', { class: 'soft' }, 'They can no longer open the journal. Their posts and comments stay. They could join again with a family link.'), b);
 }
 function optionSheet(id) {
   const m = live(id); if (!m) return;
@@ -531,44 +592,92 @@ function removeSheet(m) {
   openSheet('Remove this post?', h('p', { class: 'soft' }, 'It disappears from the journal for everyone. Its files move to the Google Drive bin.'), b);
 }
 
-// ---- Opening the journal
-function screen(title, ...kids) { over.replaceChildren(); page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, h('div', {}, h('img', { class: 'logo', src: 'icon.svg', alt: '' }), h('h1', {}, title)), kids))); }
+// ---- Getting in: join once with a family link, then log in with name and PIN
+function clear() { over.replaceChildren(); closeSheet(); page.inert = false; document.body.classList.remove('locked'); scrollTo(0, 0); }
+function screen(title, ...kids) { clear(); page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, h('div', {}, h('img', { class: 'logo', src: 'icon.svg', alt: '' }), h('h1', {}, title)), kids))); }
 function loading() {
   const bone = (width, height, marginTop) => h('div', { class: 'bone', style: { width, height, marginTop } });
-  over.replaceChildren(); page.replaceChildren(h('main', { class: 'opening', role: 'status', 'aria-label': 'Opening the journal' }, bone('130px', '24px', '16px'), h('div', { class: 'row4' }, [0, 1, 2, 3].map(() => h('div', { class: 'bone disc' }))), h('div', { class: 'row4' }, h('div', { class: 'bone disc tiny' }), bone('120px', '14px', '9px')), h('div', { class: 'bone big' }), bone('60%', '14px', '16px'), bone('40%', '14px', '10px')));
+  clear(); page.replaceChildren(h('main', { class: 'opening', role: 'status', 'aria-label': 'Opening the journal' }, bone('130px', '24px', '16px'), h('div', { class: 'row4' }, [0, 1, 2, 3].map(() => h('div', { class: 'bone disc' }))), h('div', { class: 'row4' }, h('div', { class: 'bone disc tiny' }), bone('120px', '14px', '9px')), h('div', { class: 'bone big' }), bone('60%', '14px', '16px'), bone('40%', '14px', '10px')));
+}
+let fields = 0;
+function field(label, input, extra) { input.id = 'f' + ++fields; return h('div', { class: 'field' }, h('label', { for: input.id }, label), h('div', { class: 'well' }, input, extra)); }
+function pinField(label, fill) {
+  const input = h('input', { type: 'password', inputmode: 'numeric', maxlength: 6, autocomplete: fill, enterkeyhint: 'go', placeholder: '6 digits', oninput: () => { const v = input.value.replace(/\D/g, ''); if (v !== input.value) input.value = v; } });
+  const b = h('button', { class: 'text', type: 'button', 'aria-label': 'Show ' + label, onclick: () => { const on = input.type === 'password'; input.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-label', (on ? 'Hide ' : 'Show ') + label); } }, 'Show');
+  return { input, box: field(label, input, b) };
+}
+// One form for both: 'join' the first time, 'login' after that.
+function enterForm(what, note) {
+  const join = what === 'join', name = h('input', { type: 'text', maxlength: 40, autocomplete: 'username', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'next', placeholder: join ? 'Like Mum, Dad or Grandma' : '' });
+  const pin = pinField(join ? 'Choose a PIN' : 'PIN', join ? 'new-password' : 'current-password'), bad = h('p', { class: 'bad', role: 'alert' }, note || ''), word = join ? 'Join' : 'Log in', b = h('button', { class: 'main', type: 'submit' }, word);
+  return h('form', { class: 'form', onsubmit: async (e) => {
+    e.preventDefault(); if (b.disabled) return;
+    if (!name.value.trim()) { bad.textContent = WHY.name; return name.focus(); }
+    if (pin.input.value.length !== 6) { bad.textContent = WHY.pin; return pin.input.focus(); }
+    b.disabled = true; b.textContent = join ? 'Joining' : 'Logging in'; bad.textContent = '';
+    try { enter(await ask(what, { name: name.value.trim(), pin: pin.input.value })); } catch (err) {
+      if (err.code === 'link') return linkScreen(WHY.link);
+      bad.textContent = why(err); b.disabled = false; b.textContent = word;
+    }
+  } }, field('Name', name), pin.box, bad, b);
+}
+function enter({ token: t, ...out }) {
+  token = t; key = ''; data = out; view = { v: 'journal' }; keep.set('token', token); keep.set('key', ''); remember();
+  history.replaceState(view, '', location.pathname + location.search); clear(); started();
+}
+function forget() {
+  token = ''; data = null; view = { v: 'journal' }; if (add && !add.sending) closeAdd();
+  for (const k of ['token', 'last', 'shapes']) keep.set(k, '');
+  try { Object.keys(localStorage).filter((k) => k.startsWith('journal seen ')).forEach((k) => localStorage.removeItem(k)); } catch { /* private browsing */ }
+  shapes.clear(); pics.forEach((u) => URL.revokeObjectURL(u)); pics.clear(); waiting.clear(); missing.clear(); scrolls = {}; under = 'journal';
+  if (store) store.keys().then((l) => l.forEach((r) => store.delete(r))).catch(() => {});
+  history.replaceState(view, '', location.pathname + location.search);
+}
+function loginScreen(note) {
+  screen('Family journal', enterForm('login', note), h('p', { class: 'soft' }, 'Forgot your PIN? Whoever set up the journal can give you a new one.'), h('button', { class: 'text', type: 'button', onclick: () => key ? open() : linkScreen() }, 'First time here?'));
 }
 function linkScreen(note) {
-  const i = h('input', { type: 'text', autocapitalize: 'none', autocomplete: 'off', 'aria-label': 'Family link', placeholder: 'Paste the link here' });
-  screen('Open your family link', h('p', {}, note || 'Tap the link your family sent you, or paste it here.'), i, h('button', { class: 'main', type: 'button', onclick: () => { const k = i.value.trim().split('#').pop(); if (k.length > 19) { location.hash = k; } else toast('That doesn’t look like a family link.'); } }, 'Open the journal'));
+  const i = h('input', { type: 'text', autocapitalize: 'none', autocomplete: 'off', placeholder: 'Paste the link here' }), bad = h('p', { class: 'bad', role: 'alert' }, note || '');
+  screen('Open your family link', h('p', {}, 'Tap the link your family sent you, or paste it here. You only need it once.'), h('form', { class: 'form', onsubmit: (e) => { e.preventDefault(); const k = i.value.trim().split('#').pop(); if (k.length > 19) { if (location.hash === '#' + k) open(); else location.hash = k; } else bad.textContent = 'That doesn’t look like a family link.'; } }, field('Family link', i), bad, h('button', { class: 'main', type: 'submit' }, 'Continue')),
+    h('button', { class: 'text', type: 'button', onclick: () => loginScreen() }, 'I already have a PIN'));
 }
-function joinScreen() {
-  const i = h('input', { type: 'text', maxlength: 40, autocomplete: 'nickname', enterkeyhint: 'go', 'aria-label': 'Your name', placeholder: role() === 'trip' ? 'Your name, like Mum or Dad' : 'Your name, like Grandma' });
-  const ok = () => { if (!i.value.trim()) return i.focus(); keep.set('name', i.value.trim()); scrollTo(0, 0); draw(true); };
-  i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); });
-  const seen = data.moments[data.moments.length - 1], cover = seen ? photo(seen.items[0], '') : data.trip.map ? coast(data.trip.map) : null;
-  over.replaceChildren();
-  page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, cover && h('span', { class: 'ring' + (seen ? '' : ' isle') }, cover), h('div', {}, h('h1', {}, data.trip.title), h('p', { class: 'soft' }, span())),
-    h('p', {}, role() === 'trip' ? 'Share photos and videos with the family.' : 'See the family’s photos and videos from the holiday.'), i, h('button', { class: 'main', type: 'button', onclick: ok }, 'Continue'), h('p', { class: 'soft' }, 'No account or password needed. Please keep the link within the family.'))));
+function joinScreen(out) {
+  const { trip } = out; clear(); document.title = trip.title + ' journal';
+  page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, trip.map && h('span', { class: 'ring isle' }, coast(trip.map)), h('div', {}, h('h1', {}, trip.title), h('p', { class: 'soft' }, span(trip))),
+    h('p', {}, out.role === 'trip' ? 'Share photos and videos with the family.' : 'See the family’s photos and videos from the holiday.'), enterForm('join'),
+    h('p', { class: 'soft' }, 'Remember your name and PIN. They log you in on any phone or laptop.' + (out.first ? ' You’re the first to join, so you’ll be the organiser and can help others with forgotten PINs.' : '')),
+    h('button', { class: 'text', type: 'button', onclick: () => loginScreen() }, 'I already have a PIN'))));
 }
-const remember = () => keep.set('last', JSON.stringify({ key, data }));
+const remember = () => keep.set('last', JSON.stringify({ token, data }));
+const started = () => { document.title = data.trip.title + ' journal'; draw(true); };
 function take(out) {
   const same = JSON.stringify(out) === JSON.stringify(data); data = out; remember();
-  if (!same && keep.get('name') && !(view.v === 'add')) draw();
+  if (!same && !(view.v === 'add')) draw();
 }
 async function open() {
-  key = decodeURIComponent(location.hash.slice(1)) || keep.get('key'); data = null; view = { v: 'journal' };
-  if (!key) return linkScreen();
-  if (!location.hash) history.replaceState(view, '', '#' + key); else history.replaceState(view, '');
-  try { const l = JSON.parse(keep.get('last')); if (l.key === key) data = l.data; } catch { /* first visit */ }
-  const mine = key, start = () => { document.title = data.trip.title + ' journal'; if (keep.get('name')) draw(true); else joinScreen(); };
-  if (data) start(); else loading();
-  try { const out = await ask('load'); if (key !== mine) return; keep.set('key', key); if (data) take(out); else { data = out; remember(); start(); } }
+  key = decodeURIComponent(location.hash.slice(1)) || keep.get('key'); token = keep.get('token'); data = null; view = { v: 'journal' };
+  if (!token) {
+    if (!key) return loginScreen();
+    const link = key; loading();
+    try { const out = await ask('peek'); if (key === link && !token) joinScreen(out); } catch (e) {
+      if (key !== link || token) return;
+      if (e.code === 'link') { key = ''; keep.set('key', ''); history.replaceState(view, '', location.pathname + location.search); return linkScreen(WHY.link); }
+      screen('Family journal', h('p', {}, why(e)), h('button', { class: 'main', type: 'button', onclick: open }, 'Try again'));
+    }
+    return;
+  }
+  // Already logged in: a family link in the address isn't needed any more.
+  key = ''; keep.set('key', ''); history.replaceState(view, '', location.pathname + location.search);
+  try { const l = JSON.parse(keep.get('last')); if (l.token === token && l.data.me) data = l.data; } catch { /* nothing saved */ }
+  if (data) started(); else loading();
+  const mine = token;
+  try { const out = await ask('load'); if (token !== mine) return; if (data) take(out); else { data = out; remember(); started(); } }
   catch (e) {
-    if (e.code === 'link') { keep.set('key', ''); keep.set('last', ''); data = null; return linkScreen(WHY.link); }
+    if (e.code === 'login' || token !== mine) return;
     if (data) toast('Showing what was saved on this phone.'); else screen('Family journal', h('p', {}, why(e)), h('button', { class: 'main', type: 'button', onclick: open }, 'Try again'));
   }
 }
-async function refresh() { if (!data || !keep.get('name') || document.visibilityState !== 'visible' || (add && add.sending)) return; const k = key; if (missing.size) retryPics(); try { const out = await ask('load', {}, 1); if (k === key && !(add && add.sending)) take(out); } catch { /* next time */ } }
+async function refresh() { if (!data || document.visibilityState !== 'visible' || (add && add.sending)) return; const t = token; if (missing.size) retryPics(); try { const out = await ask('load', {}, 1); if (t === token && !(add && add.sending)) take(out); } catch { /* next time */ } }
 setInterval(refresh, 60000);
 document.addEventListener('visibilitychange', refresh);
 addEventListener('hashchange', open);
