@@ -2,6 +2,7 @@
 // Family journal. Everything typed by people is added as text, never as markup.
 const $ = (s) => document.querySelector(s);
 const page = $('#page'), over = $('#over'), sheet = $('#sheet');
+const NAME = 'Family Affair';
 const PIECE = 5 * 1024 * 1024, MAX_FILE = 600 * 1024 * 1024;
 
 function h(tag, props, ...kids) {
@@ -176,7 +177,7 @@ const addScreen = () => { add = add || newAdd(); if (view.v !== 'add') go({ v: '
 const openAdd = () => { if (handheld() && !(add && add.files.length)) sourceSheet(); else addScreen(); };
 function bar() {
   const tab = (v, i, t) => h('button', { class: 'tab', type: 'button', title: t, 'aria-current': under === v ? 'page' : null, onclick: () => { if (view.v !== v) go({ v }); else scrollTo({ top: 0, behavior: 'smooth' }); } }, icon(i, 27, under === v && i !== 'grid' ? 'currentColor' : 'none'), h('span', {}, t));
-  return h('nav', { class: 'bar', 'aria-label': 'Main' }, h('p', { class: 'brand' }, data.trip.title), tab('journal', 'home', 'Home'), tab('map', 'map', 'Map'),
+  return h('nav', { class: 'bar', 'aria-label': 'Main' }, h('p', { class: 'brand' }, NAME), tab('journal', 'home', 'Home'), tab('map', 'map', 'Map'),
     role() === 'trip' && h('button', { class: 'tab', type: 'button', title: 'New post', onclick: openAdd }, icon('add', 27), h('span', {}, 'New post')), tab('album', 'grid', 'Album'),
     // A fifth button keeps New post exactly in the middle.
     role() === 'trip' && h('button', { class: 'tab', type: 'button', title: 'You', 'aria-current': under === 'person' && person === me().name ? 'page' : null, onclick: () => openPerson(me().name) }, face(me().name, 28), h('span', {}, 'You')));
@@ -215,7 +216,7 @@ function draw(moved) {
 // ---- Home: the days along the top, then every post, newest first
 function journalPage() {
   return h('main', { 'data-base': 'journal' },
-    h('header', { class: 'head' }, h('h1', {}, data.trip.title), h('button', { class: 'icon', type: 'button', 'aria-label': 'Light or dark mode', onclick: lookSheet }, icon('moon', 25)), role() === 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Invite family', onclick: inviteSheet }, icon('invite', 26)), role() !== 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Your account', onclick: accountSheet }, face(me().name, 28))),
+    h('header', { class: 'head' }, h('h1', {}, NAME), h('button', { class: 'icon', type: 'button', 'aria-label': 'Light or dark mode', onclick: lookSheet }, icon('moon', 25)), role() === 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Invite family', onclick: inviteSheet }, icon('invite', 26)), role() !== 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Your account', onclick: accountSheet }, face(me().name, 28))),
     h('div', { class: 'column' }, h('div', { class: 'stories', id: 'stories' }), h('div', { id: 'install' }, installCard()), h('div', { id: 'feed' })));
 }
 function stories() {
@@ -564,7 +565,7 @@ function inviteSheet() {
   const url = (k) => location.origin + location.pathname + '#' + k, share = navigator.share && matchMedia('(pointer:coarse)').matches;
   const row = (who, can, k) => {
     const copy = async () => { try { await navigator.clipboard.writeText(url(k)); b.textContent = 'Copied'; } catch { b.replaceWith(h('input', { type: 'text', readonly: true, 'aria-label': who + ' link', value: url(k), onfocus: (e) => e.target.select() })); } };
-    const send = async () => { try { await navigator.share({ title: data.trip.title + ' journal', url: url(k) }); } catch (e) { if (e.name !== 'AbortError') copy(); } };
+    const send = async () => { try { await navigator.share({ title: NAME, url: url(k) }); } catch (e) { if (e.name !== 'AbortError') copy(); } };
     const b = h('button', { class: 'second small', type: 'button', onclick: share ? send : copy }, share ? 'Share' : 'Copy link');
     return h('div', { class: 'link' }, h('div', {}, h('b', {}, who), h('p', { class: 'soft' }, can)), b);
   };
@@ -576,11 +577,11 @@ const installed = () => navigator.standalone === true || matchMedia('(display-mo
 // Only used to show the right steps: iPhones and iPads have no install button a page can press.
 const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; showInstall(); });
-addEventListener('appinstalled', () => { offer = null; showInstall(); toast('Installed. Look for Journal with your other apps.'); });
+addEventListener('appinstalled', () => { offer = null; showInstall(); toast('Installed. Look for Family Affair with your other apps.'); });
 function showInstall() { const box = $('#install'); if (box) box.replaceChildren(...[installCard()].filter(Boolean)); }
 function installCard() {
   if (installed() || keep.get('no install') || !(offer || apple())) return null;
-  return h('section', { class: 'offer', 'aria-label': 'Install the app' }, h('img', { src: 'icon-192.png', alt: '', width: 44, height: 44 }), h('div', {}, h('b', {}, 'Install the journal'), h('p', { class: 'soft' }, 'Open it like any other app')),
+  return h('section', { class: 'offer', 'aria-label': 'Install the app' }, h('img', { src: 'icon-192.png', alt: '', width: 44, height: 44 }), h('div', {}, h('b', {}, 'Install ' + NAME), h('p', { class: 'soft' }, 'Open it like any other app')),
     h('button', { class: 'second small', type: 'button', onclick: install }, 'Install'), h('button', { class: 'icon', type: 'button', 'aria-label': 'Not now', onclick: () => { keep.set('no install', 'yes'); showInstall(); toast('You can install it later from your account.'); } }, icon('x', 20)));
 }
 async function install() {
@@ -589,8 +590,8 @@ async function install() {
     try { await o.prompt(); await o.userChoice; } catch { /* closed */ }
     return showInstall();
   }
-  const steps = apple() ? [['Tap Share ', h('span', { class: 'mark' }, icon('share', 20)), ' in your browser. If you can’t see it, tap the three dots first.'], ['Choose Add to Home Screen, then tap Add.'], ['Open Journal from your home screen and log in once more with your name and PIN.']]
-    : handheld() ? [['Open your browser’s menu, the three dots at the top or bottom.'], ['Choose Install app or Add to Home screen.'], ['Open Journal from your home screen.']]
+  const steps = apple() ? [['Tap Share ', h('span', { class: 'mark' }, icon('share', 20)), ' in your browser. If you can’t see it, tap the three dots first.'], ['Choose Add to Home Screen, then tap Add.'], ['Open Family Affair from your home screen and log in once more with your name and PIN.']]
+    : handheld() ? [['Open your browser’s menu, the three dots at the top or bottom.'], ['Choose Install app or Add to Home screen.'], ['Open Family Affair from your home screen.']]
     : [['In Chrome or Edge, open the browser’s menu.'], ['Look for Install under Cast, save and share in Chrome, or under Apps in Edge.'], ['In Safari on a Mac, choose File, then Add to Dock.']];
   openSheet('Install the app', h(apple() || handheld() ? 'ol' : 'ul', { class: 'steps' }, steps.map((s) => h('li', {}, s))));
 }
@@ -689,7 +690,7 @@ function forget() {
   history.replaceState(view, '', location.pathname + location.search);
 }
 function loginScreen(note) {
-  screen('Family journal', enterForm('login', note), h('p', { class: 'soft' }, 'Forgot your PIN? Whoever set up the journal can give you a new one.'), h('button', { class: 'text', type: 'button', onclick: () => key ? open() : linkScreen() }, 'First time here?'));
+  screen(NAME, enterForm('login', note), h('p', { class: 'soft' }, 'Forgot your PIN? Whoever set up the journal can give you a new one.'), h('button', { class: 'text', type: 'button', onclick: () => key ? open() : linkScreen() }, 'First time here?'));
 }
 function linkScreen(note) {
   const i = h('input', { type: 'text', autocapitalize: 'none', autocomplete: 'off', placeholder: 'Paste the link here' }), bad = h('p', { class: 'bad', role: 'alert' }, note || '');
@@ -697,14 +698,14 @@ function linkScreen(note) {
     h('button', { class: 'text', type: 'button', onclick: () => loginScreen() }, 'I already have a PIN'));
 }
 function joinScreen(out) {
-  const { trip } = out; clear(); document.title = trip.title + ' journal';
-  page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, trip.map && h('span', { class: 'ring isle' }, coast(trip.map)), h('div', {}, h('h1', {}, trip.title), h('p', { class: 'soft' }, span(trip))),
+  const { trip } = out; clear(); document.title = NAME;
+  page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, trip.map && h('span', { class: 'ring isle' }, coast(trip.map)), h('div', {}, h('h1', {}, NAME), h('p', { class: 'soft' }, trip.title + ', ' + span(trip))),
     h('p', {}, out.role === 'trip' ? 'Share photos and videos with the family.' : 'See the family’s photos and videos from the holiday.'), enterForm('join'),
     h('p', { class: 'soft' }, 'Remember your name and PIN. They log you in on any phone or laptop.' + (out.first ? ' You’re the first to join, so you’ll be the organiser and can help others with forgotten PINs.' : '')),
     h('button', { class: 'text', type: 'button', onclick: () => loginScreen() }, 'I already have a PIN'))));
 }
 const remember = () => keep.set('last', JSON.stringify({ token, data }));
-const started = () => { document.title = data.trip.title + ' journal'; draw(true); };
+const started = () => { document.title = NAME; draw(true); };
 function take(out) {
   const same = JSON.stringify(out) === JSON.stringify(data); data = out; remember();
   if (!same && !(view.v === 'add')) draw();
@@ -717,7 +718,7 @@ async function open() {
     try { const out = await ask('peek'); if (key === link && !token) joinScreen(out); } catch (e) {
       if (key !== link || token) return;
       if (e.code === 'link') { key = ''; keep.set('key', ''); history.replaceState(view, '', location.pathname + location.search); return linkScreen(WHY.link); }
-      screen('Family journal', h('p', {}, why(e)), h('button', { class: 'main', type: 'button', onclick: open }, 'Try again'));
+      screen(NAME, h('p', {}, why(e)), h('button', { class: 'main', type: 'button', onclick: open }, 'Try again'));
     }
     return;
   }
@@ -729,7 +730,7 @@ async function open() {
   try { const out = await ask('load'); if (token !== mine) return; if (data) take(out); else { data = out; remember(); started(); } }
   catch (e) {
     if (e.code === 'login' || token !== mine) return;
-    if (data) toast('Showing what was saved on this phone.'); else screen('Family journal', h('p', {}, why(e)), h('button', { class: 'main', type: 'button', onclick: open }, 'Try again'));
+    if (data) toast('Showing what was saved on this phone.'); else screen(NAME, h('p', {}, why(e)), h('button', { class: 'main', type: 'button', onclick: open }, 'Try again'));
   }
 }
 async function refresh() { if (!data || document.visibilityState !== 'visible' || (add && add.sending)) return; const t = token; if (missing.size) retryPics(); try { const out = await ask('load', {}, 1); if (t === token && !(add && add.sending)) take(out); } catch { /* next time */ } }
