@@ -30,6 +30,7 @@ const ICON = {
   camera: 'M4.500 7.500h3L9 5h6l1.500 2.500h3A1.500 1.500 0 0 1 21 9v8.500a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500V9a1.500 1.500 0 0 1 1.500-1.500zM8.700 13a3.300 3.300 0 1 0 6.600 0a3.300 3.300 0 1 0-6.600 0',
   film: 'M4.500 6.500h9A1.500 1.500 0 0 1 15 8v8a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 3 16V8a1.500 1.500 0 0 1 1.500-1.500zM15 10.700l6-3.400v9.400l-6-3.400',
   dots: 'M5.500 12h.01M12 12h.01M18.500 12h.01', stack: 'M8.500 4H18a2 2 0 0 1 2 2v9.500M4 8.500h10.500a1 1 0 0 1 1 1V20H5a1 1 0 0 1-1-1z', pause: 'M8.500 5.500v13M15.500 5.500v13',
+  share: 'M12 15V3.800M8 7.500l4-4 4 4M8 10.500H6v9.500h12v-9.500h-2',
   heart: 'M12 19.800l-7.200-7.100a4.600 4.600 0 0 1 6.500-6.500l.7.700.7-.7a4.600 4.600 0 0 1 6.500 6.500z', play: 'M8 5.200v13.600L19 12z'
 };
 function icon(name, size = 24, fill = 'none', stroke = 'currentColor') {
@@ -176,12 +177,15 @@ const openAdd = () => { if (handheld() && !(add && add.files.length)) sourceShee
 function bar() {
   const tab = (v, i, t) => h('button', { class: 'tab', type: 'button', title: t, 'aria-current': under === v ? 'page' : null, onclick: () => { if (view.v !== v) go({ v }); else scrollTo({ top: 0, behavior: 'smooth' }); } }, icon(i, 27, under === v && i !== 'grid' ? 'currentColor' : 'none'), h('span', {}, t));
   return h('nav', { class: 'bar', 'aria-label': 'Main' }, h('p', { class: 'brand' }, data.trip.title), tab('journal', 'home', 'Home'), tab('map', 'map', 'Map'),
-    role() === 'trip' && h('button', { class: 'tab', type: 'button', title: 'New post', onclick: openAdd }, icon('add', 27), h('span', {}, 'New post')), tab('album', 'grid', 'Album'));
+    role() === 'trip' && h('button', { class: 'tab', type: 'button', title: 'New post', onclick: openAdd }, icon('add', 27), h('span', {}, 'New post')), tab('album', 'grid', 'Album'),
+    // A fifth button keeps New post exactly in the middle.
+    role() === 'trip' && h('button', { class: 'tab', type: 'button', title: 'You', 'aria-current': under === 'person' && person === me().name ? 'page' : null, onclick: () => openPerson(me().name) }, face(me().name, 28), h('span', {}, 'You')));
 }
 
 // ---- Moving around (the phone's back button works)
-let under = 'journal', scrolls = {}, cameFrom = null;
-const PAGES = { journal: journalPage, map: mapPage, album: albumPage };
+let under = 'journal', scrolls = {}, cameFrom = null, person = '', only = '';
+const PAGES = { journal: journalPage, map: mapPage, album: albumPage, person: personPage };
+const openPerson = (name) => { if (view.v === 'person' && person === name) return scrollTo({ top: 0, behavior: 'smooth' }); delete scrolls['person ' + name]; go({ v: 'person', name }); };
 function go(v) { if (PAGES[view.v]) cameFrom = document.activeElement; history.pushState(v, ''); view = v; draw(true); }
 addEventListener('popstate', (e) => {
   if (view.v === 'add' && add && add.sending) { history.pushState(view, ''); return toast('Still sending. Keep this open.'); }
@@ -189,12 +193,17 @@ addEventListener('popstate', (e) => {
 });
 function draw(moved) {
   if (!data) return;
-  const base = PAGES[view.v] ? view.v : under, had = page.firstChild && page.firstChild.dataset && page.firstChild.dataset.base;
-  if (had !== base) {
+  if (view.v === 'person') person = view.name;
+  const base = PAGES[view.v] ? view.v : under, spot = base === 'person' ? 'person ' + person : base, had = page.firstChild && page.firstChild.dataset && (page.firstChild.dataset.spot || page.firstChild.dataset.base);
+  if (had !== spot) {
     if (had) scrolls[had] = scrollY;
-    under = base; page.replaceChildren(PAGES[base](), bar()); if (base === 'journal') syncFeed(); scrollTo(0, scrolls[base] || 0);
+    under = base; page.replaceChildren(PAGES[base](), bar()); if (base === 'journal') syncFeed(); scrollTo(0, scrolls[spot] || 0);
   } else if (base === 'journal') syncFeed();
-  else if (!moved) { const y = scrollY; page.replaceChildren(PAGES[base](), bar()); scrollTo(0, y); }
+  else if (!moved) {
+    const y = scrollY, x = $('.names')?.scrollLeft || 0, f = page.contains(document.activeElement) && document.activeElement.dataset.f;
+    page.replaceChildren(PAGES[base](), bar()); scrollTo(0, y); if ($('.names')) $('.names').scrollLeft = x;
+    if (f) [...page.querySelectorAll('[data-f]')].find((e) => e.dataset.f === f)?.focus({ preventScroll: true });
+  }
   const covered = !PAGES[view.v];
   document.body.classList.toggle('locked', covered); page.inert = covered;
   if (view.v === 'moment') postPage(moved);
@@ -206,8 +215,8 @@ function draw(moved) {
 // ---- Home: the days along the top, then every post, newest first
 function journalPage() {
   return h('main', { 'data-base': 'journal' },
-    h('header', { class: 'head' }, h('h1', {}, data.trip.title), h('button', { class: 'icon', type: 'button', 'aria-label': 'Light or dark mode', onclick: lookSheet }, icon('moon', 25)), role() === 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Invite family', onclick: inviteSheet }, icon('invite', 26)), h('button', { class: 'icon', type: 'button', 'aria-label': 'Your account', onclick: accountSheet }, face(me().name, 28))),
-    h('div', { class: 'column' }, h('div', { class: 'stories', id: 'stories' }), h('div', { id: 'feed' })));
+    h('header', { class: 'head' }, h('h1', {}, data.trip.title), h('button', { class: 'icon', type: 'button', 'aria-label': 'Light or dark mode', onclick: lookSheet }, icon('moon', 25)), role() === 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Invite family', onclick: inviteSheet }, icon('invite', 26)), role() !== 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Your account', onclick: accountSheet }, face(me().name, 28))),
+    h('div', { class: 'column' }, h('div', { class: 'stories', id: 'stories' }), h('div', { id: 'install' }, installCard()), h('div', { id: 'feed' })));
 }
 function stories() {
   return h('div', { class: 'stories', id: 'stories', role: 'group', 'aria-label': 'Days' }, days().map((d) => {
@@ -238,7 +247,8 @@ function post(m) {
   const r = reel(m), a = h('article', { class: 'post', id: 'm-' + m.id, 'data-id': m.id, 'aria-label': 'Post by ' + m.by }, who(m), r.box, h('div', {}));
   a.dots = r.dots; r.ready(0); return a;
 }
-const who = (m) => h('header', { class: 'who' }, face(m.by), h('div', {}, h('p', {}, h('b', {}, m.by), h('time', { datetime: m.taken }, when(m))), m.place && h('p', { class: 'at' }, m.place)),
+// The name and picture lead to everything that person has posted.
+const who = (m) => h('header', { class: 'who' }, h('button', { class: 'by', type: 'button', title: 'See all posts by ' + m.by, onclick: () => openPerson(m.by) }, face(m.by), h('span', {}, h('span', { class: 'when' }, h('b', {}, m.by), h('time', { datetime: m.taken }, when(m))), m.place && h('span', { class: 'at' }, m.place))),
   role() === 'trip' && h('button', { class: 'icon', type: 'button', 'aria-label': 'Options for this post by ' + m.by, onclick: () => optionSheet(m.id) }, icon('dots')));
 const acts = (m, dots) => h('div', { class: 'acts' }, heart(m), h('button', { class: 'act', type: 'button', 'data-f': 'talk', 'aria-label': m.comments.length ? count(m.comments.length, 'comment') : 'Write a comment', onclick: () => view.v === 'moment' ? $('.write input').focus() : go({ v: 'moment', id: m.id, talk: true }) }, icon('talk', 26), m.comments.length ? h('span', {}, String(m.comments.length)) : null), dots);
 function below(m, dots) {
@@ -332,7 +342,7 @@ function storyPage(moved) {
   const img = photo(i, altFor(m)), pane = h('div', { class: 'pane' }, img), run = () => tale.classList.add('run');
   const tale = h('div', { class: 'tale', role: 'dialog', 'aria-modal': 'true', 'aria-label': dayName(view.day), tabindex: -1 }, pane, zone('prev', 'Previous', prev), zone('next', 'Next', next),
     h('div', { class: 'parts', 'aria-hidden': 'true' }, all.map((x, j) => h('i', { class: j < k ? 'full' : j === k ? 'now' : '' }, h('b', { onanimationend: next })))),
-    h('header', {}, face(m.by), h('p', {}, h('b', {}, m.by), h('span', {}, dayName(view.day) + ', ' + m.taken.slice(11)), m.place && h('span', { class: 'at' }, m.place)),
+    h('header', {}, h('button', { class: 'by', type: 'button', title: 'See all posts by ' + m.by, onclick: () => openPerson(m.by) }, face(m.by), h('span', {}, h('b', {}, m.by), h('span', {}, dayName(view.day) + ', ' + m.taken.slice(11)), m.place && h('span', { class: 'at' }, m.place))),
       h('button', { class: 'icon', type: 'button', 'data-f': 'pause', 'aria-label': 'Pause', onclick: () => stop(!held) }, icon('pause', 22)), h('button', { class: 'icon', type: 'button', 'aria-label': 'Close', onclick: leave }, icon('x', 28))),
     i.kind === 'video' && playButton(i, () => pane, () => { stop(true); tale.classList.add('playing'); }),
     h('footer', {}, m.text ? h('p', {}, m.text) : h('span', {}), storyHeart(m), h('button', { class: 'act', type: 'button', 'aria-label': 'Comments', onclick: () => go({ v: 'moment', id: m.id, talk: true }) }, icon('talk', 28))));
@@ -344,13 +354,34 @@ function storyPage(moved) {
 function storyHeart(m) { const b = heart(m); b.dataset.id = m.id; b.querySelector('span')?.remove(); return b; }
 
 // ---- Album: everything at a glance
+const from = (name) => data.moments.filter((m) => m.by === name).reverse();
+function stats(list) {
+  const files = list.flatMap((m) => m.items), clips = files.filter((i) => i.kind === 'video').length, stat = (n, t) => h('p', {}, h('b', {}, String(n)), t);
+  return h('div', { class: 'stats' }, stat(list.length, list.length === 1 ? 'post' : 'posts'), stat(files.length - clips, files.length - clips === 1 ? 'photo' : 'photos'), stat(clips, clips === 1 ? 'video' : 'videos'));
+}
+const tiles = (list) => h('div', { class: 'tiles' }, list.map((m) => h('button', { type: 'button', 'aria-label': 'Open ' + (m.text || altFor(m)), onclick: () => go({ v: 'moment', id: m.id }) }, photo(m.items[0], ''), (m.items.length > 1 || m.items[0].kind === 'video') && icon(m.items.length > 1 ? 'stack' : 'play', 20, m.items.length > 1 ? 'none' : 'currentColor'))));
+// Everyone, or one person. Only shown once there is someone to choose between.
+function names(all) {
+  const pick = (n, t) => h('button', { type: 'button', 'data-f': 'by ' + n, 'aria-pressed': String(only === n), onclick: () => { only = n; draw(); } }, n && face(n, 26), h('span', {}, t));
+  return h('div', { class: 'names', role: 'group', 'aria-label': 'Whose posts to show' }, pick('', 'Everyone'), all.map((n) => pick(n, n)));
+}
 function albumPage() {
-  const list = [...data.moments].reverse(), files = list.flatMap((m) => m.items), clips = files.filter((i) => i.kind === 'video').length, stat = (n, t) => h('p', {}, h('b', {}, String(n)), t);
+  const all = [...new Set(data.moments.map((m) => m.by))]; if (all.length < 2 || !all.includes(only)) only = '';
+  const every = [...data.moments].reverse(), list = only ? from(only) : every;
   return h('main', { class: 'album', 'data-base': 'album' }, h('header', { class: 'head' }, h('h1', {}, 'Album')),
-    h('div', { class: 'column wide' }, h('div', { class: 'profile' }, h('span', { class: 'ring' }, list.length ? photo(list[0].items[0], '') : h('b', {}, icon('book', 30))), h('div', { class: 'stats' }, stat(list.length, list.length === 1 ? 'post' : 'posts'), stat(files.length - clips, files.length - clips === 1 ? 'photo' : 'photos'), stat(clips, clips === 1 ? 'video' : 'videos')),
+    h('div', { class: 'column wide' }, h('div', { class: 'profile' }, h('span', { class: 'ring' }, every.length ? photo(every[0].items[0], '') : h('b', {}, icon('book', 30))), stats(list),
       h('div', { class: 'bio' }, h('b', {}, data.trip.title), h('p', {}, span())), role() === 'trip' && h('button', { class: 'second', type: 'button', onclick: inviteSheet }, 'Invite family')),
-    list.length ? h('div', { class: 'tiles' }, list.map((m) => h('button', { type: 'button', 'aria-label': 'Open ' + (m.text || altFor(m)), onclick: () => go({ v: 'moment', id: m.id }) }, photo(m.items[0], ''), (m.items.length > 1 || m.items[0].kind === 'video') && icon(m.items.length > 1 ? 'stack' : 'play', 20, m.items.length > 1 ? 'none' : 'currentColor'))))
+    all.length > 1 && names(all), list.length ? tiles(list)
       : h('div', { class: 'empty' }, h('p', { class: 'soft' }, 'Every photo and video will be collected here.'))));
+}
+
+// ---- One person: only their posts
+function personPage() {
+  const list = from(person), mine = person === me().name;
+  return h('main', { class: 'album', 'data-base': 'person', 'data-spot': 'person ' + person },
+    h('header', { class: 'head' + (mine ? '' : ' sub') }, !mine && h('button', { class: 'icon', type: 'button', 'aria-label': 'Back', onclick: () => history.back() }, icon('back')), h('h1', { title: person }, person)),
+    h('div', { class: 'column wide' }, h('div', { class: 'profile' }, face(person, 88), stats(list), mine && h('button', { class: 'second', type: 'button', onclick: accountSheet }, 'Your account')),
+      list.length ? tiles(list) : h('div', { class: 'empty' }, h('p', { class: 'soft' }, mine ? 'Photos and videos you share will appear here.' : 'No posts from ' + person + ' right now.'), mine && role() === 'trip' && h('button', { class: 'text', type: 'button', onclick: openAdd }, 'Share a photo'))));
 }
 
 // ---- Adding
@@ -539,10 +570,34 @@ function inviteSheet() {
   };
   openSheet('Invite family', row('On the trip', 'Can add photos and videos', data.keys.trip), row('At home', 'Can look, heart and comment', data.keys.home), h('p', { class: 'soft' }, 'Each person opens the link once to choose a name and PIN. Only send it to family.'));
 }
+// ---- Installing: a home screen icon and no browser bars
+let offer = null;
+const installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// Only used to show the right steps: iPhones and iPads have no install button a page can press.
+const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; showInstall(); });
+addEventListener('appinstalled', () => { offer = null; showInstall(); toast('Installed. Look for Journal with your other apps.'); });
+function showInstall() { const box = $('#install'); if (box) box.replaceChildren(...[installCard()].filter(Boolean)); }
+function installCard() {
+  if (installed() || keep.get('no install') || !(offer || apple())) return null;
+  return h('section', { class: 'offer', 'aria-label': 'Install the app' }, h('img', { src: 'icon.svg', alt: '', width: 44, height: 44 }), h('div', {}, h('b', {}, 'Install the journal'), h('p', { class: 'soft' }, 'Open it like any other app')),
+    h('button', { class: 'second small', type: 'button', onclick: install }, 'Install'), h('button', { class: 'icon', type: 'button', 'aria-label': 'Not now', onclick: () => { keep.set('no install', 'yes'); showInstall(); toast('You can install it later from your account.'); } }, icon('x', 20)));
+}
+async function install() {
+  if (offer) {
+    const o = offer; offer = null; closeSheet();
+    try { await o.prompt(); await o.userChoice; } catch { /* closed */ }
+    return showInstall();
+  }
+  const steps = apple() ? [['Tap Share ', h('span', { class: 'mark' }, icon('share', 20)), ' in your browser. If you can’t see it, tap the three dots first.'], ['Choose Add to Home Screen, then tap Add.'], ['Open Journal from your home screen and log in once more with your name and PIN.']]
+    : handheld() ? [['Open your browser’s menu, the three dots at the top or bottom.'], ['Choose Install app or Add to Home screen.'], ['Open Journal from your home screen.']]
+    : [['In Chrome or Edge, open the browser’s menu.'], ['Look for Install under Cast, save and share in Chrome, or under Apps in Edge.'], ['In Safari on a Mac, choose File, then Add to Dock.']];
+  openSheet('Install the app', h(apple() || handheld() ? 'ol' : 'ul', { class: 'steps' }, steps.map((s) => h('li', {}, s))));
+}
 function accountSheet() {
   const row = (t, act) => h('button', { type: 'button', onclick: act }, t);
   openSheet('Your account', h('div', { class: 'who-am-i' }, face(me().name, 44), h('div', {}, h('b', {}, me().name), h('p', { class: 'soft' }, role() === 'trip' ? 'Can add photos and videos' : 'Can look, heart and comment'))),
-    h('div', { class: 'options' }, row('Change PIN', pinSheet), me().boss && row('People', peopleSheet), h('button', { class: 'red', type: 'button', onclick: async (e) => { e.target.disabled = true; try { await ask('logout', {}, 1); } catch { /* this phone still forgets */ } forget(); loginScreen(); } }, 'Log out')));
+    h('div', { class: 'options' }, row('Change PIN', pinSheet), me().boss && row('People', peopleSheet), !installed() && row('Install the app', install), h('button', { class: 'red', type: 'button', onclick: async (e) => { e.target.disabled = true; try { await ask('logout', {}, 1); } catch { /* this phone still forgets */ } forget(); loginScreen(); } }, 'Log out')));
 }
 function pinSheet() {
   const old = pinField('Current PIN', 'current-password'), fresh = pinField('New PIN', 'new-password'), bad = h('p', { class: 'bad', role: 'alert' }), b = h('button', { class: 'main', type: 'submit' }, 'Save PIN');
@@ -629,7 +684,7 @@ function forget() {
   token = ''; data = null; view = { v: 'journal' }; if (add && !add.sending) closeAdd();
   for (const k of ['token', 'last', 'shapes']) keep.set(k, '');
   try { Object.keys(localStorage).filter((k) => k.startsWith('journal seen ')).forEach((k) => localStorage.removeItem(k)); } catch { /* private browsing */ }
-  shapes.clear(); pics.forEach((u) => URL.revokeObjectURL(u)); pics.clear(); waiting.clear(); missing.clear(); scrolls = {}; under = 'journal';
+  shapes.clear(); pics.forEach((u) => URL.revokeObjectURL(u)); pics.clear(); waiting.clear(); missing.clear(); scrolls = {}; under = 'journal'; person = only = '';
   if (store) store.keys().then((l) => l.forEach((r) => store.delete(r))).catch(() => {});
   history.replaceState(view, '', location.pathname + location.search);
 }
@@ -681,5 +736,6 @@ async function refresh() { if (!data || document.visibilityState !== 'visible' |
 setInterval(refresh, 60000);
 document.addEventListener('visibilitychange', refresh);
 addEventListener('hashchange', open);
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* works without it */ }));
 addEventListener('keydown', (e) => { if (view.v === 'story' && !sheet.firstChild && /^Arrow(Left|Right)$/.test(e.key)) return $(e.key === 'ArrowLeft' ? '.zone.prev' : '.zone.next').click(); if (e.key !== 'Escape') return; if (sheet.firstChild) closeSheet(); else if (view.v === 'moment' || view.v === 'story' || (view.v === 'add' && !(add && add.sending))) history.back(); });
 open();
