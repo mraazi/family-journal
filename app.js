@@ -29,7 +29,6 @@ const ICON = {
   grid: 'M4 4h16v16H4zM4 9.330h16M4 14.660h16M9.330 4v16M14.660 4v16',
   moon: 'M20 14.300A8.300 8.300 0 0 1 9.700 4a8.300 8.300 0 1 0 10.300 10.300z', tick: 'M5 12.500l4.500 4.500L19 7.500',
   camera: 'M4.500 7.500h3L9 5h6l1.500 2.500h3A1.500 1.500 0 0 1 21 9v8.500a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500V9a1.500 1.500 0 0 1 1.500-1.500zM8.700 13a3.300 3.300 0 1 0 6.600 0a3.300 3.300 0 1 0-6.600 0',
-  film: 'M4.500 6.500h9A1.500 1.500 0 0 1 15 8v8a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 3 16V8a1.500 1.500 0 0 1 1.500-1.500zM15 10.700l6-3.400v9.400l-6-3.400',
   dots: 'M5.500 12h.01M12 12h.01M18.500 12h.01', stack: 'M8.500 4H18a2 2 0 0 1 2 2v9.500M4 8.500h10.500a1 1 0 0 1 1 1V20H5a1 1 0 0 1-1-1z', pause: 'M8.500 5.500v13M15.500 5.500v13',
   share: 'M12 15V3.800M8 7.500l4-4 4 4M8 10.500H6v9.500h12v-9.500h-2',
   heart: 'M12 19.800l-7.200-7.100a4.600 4.600 0 0 1 6.500-6.500l.7.700.7-.7a4.600 4.600 0 0 1 6.500 6.500z', play: 'M8 5.200v13.600L19 12z'
@@ -398,8 +397,8 @@ function choose(accept, camera) {
 }
 function sourceSheet() {
   const way = (i, t, accept, camera) => h('button', { class: 'way', type: 'button', onclick: () => { choose(accept, camera); closeSheet(); } }, icon(i, 26), t);
-  openSheet(add && add.files.length ? 'Add more' : 'New post', h('div', { class: 'options' }, way('camera', 'Take a photo', 'image/*', true), way('film', 'Record a video', 'video/*', true), way('book', 'Choose from album', 'image/*,video/*')),
-    h('p', { class: 'soft' }, 'Photos and videos taken here go to the journal. They may not be kept in your phone’s album.'));
+  openSheet(add && add.files.length ? 'Add more' : 'New post', h('div', { class: 'options' }, way('book', 'Choose from album', 'image/*,video/*'), way('camera', 'Take a photo', 'image/*', true)),
+    h('p', { class: 'soft' }, 'For videos, record with your phone’s own camera first, then choose them from your album. They look much better that way.'));
 }
 function closeAdd() { add.files.forEach((f) => f.url && URL.revokeObjectURL(f.url)); add = null; }
 function addPage() {

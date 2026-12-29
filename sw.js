@@ -2,7 +2,7 @@
 // Keeps a copy of the app's own files, so it opens quickly and without signal.
 // It never touches the journal: posts, pictures and logins don't pass through here.
 // Change V together with every ?v= in index.html.
-const V = '8', BOX = 'journal-app-' + V;
+const V = '9', BOX = 'journal-app-' + V;
 const FILES = ['./', 'theme.js?v=' + V, 'style.css?v=' + V, 'config.js?v=' + V, 'app.js?v=' + V, 'icon-192.png'].map((f) => new URL(f, self.registration.scope).href);
 const HOME = FILES[0];
 
