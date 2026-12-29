@@ -293,7 +293,8 @@ function playButton(i, spot, onplay) {
   return h('button', { class: 'play', type: 'button', 'aria-label': 'Play video', onclick: () => {
     if (!i.plays) return toast('This video is safe in Google Drive, but can’t be played here.');
     if (onplay) onplay();
-    spot().replaceChildren(h('iframe', { src: 'https://drive.google.com/file/d/' + encodeURIComponent(i.id) + '/preview', allow: 'autoplay; fullscreen', allowfullscreen: true, title: 'Video' }));
+    // Without the phone's Google login, so Drive never detours to its sign-in page, which can't open inside the app.
+    spot().replaceChildren(h('iframe', { credentialless: true, src: 'https://drive.google.com/file/d/' + encodeURIComponent(i.id) + '/preview', allow: 'autoplay; fullscreen', allowfullscreen: true, title: 'Video' }));
     toast('New videos can take a few minutes before they play.');
   } }, icon('play', 30, 'currentColor', 'none'));
 }
