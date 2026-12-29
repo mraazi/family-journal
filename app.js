@@ -580,7 +580,7 @@ addEventListener('appinstalled', () => { offer = null; showInstall(); toast('Ins
 function showInstall() { const box = $('#install'); if (box) box.replaceChildren(...[installCard()].filter(Boolean)); }
 function installCard() {
   if (installed() || keep.get('no install') || !(offer || apple())) return null;
-  return h('section', { class: 'offer', 'aria-label': 'Install the app' }, h('img', { src: 'icon.svg', alt: '', width: 44, height: 44 }), h('div', {}, h('b', {}, 'Install the journal'), h('p', { class: 'soft' }, 'Open it like any other app')),
+  return h('section', { class: 'offer', 'aria-label': 'Install the app' }, h('img', { src: 'icon-192.png', alt: '', width: 44, height: 44 }), h('div', {}, h('b', {}, 'Install the journal'), h('p', { class: 'soft' }, 'Open it like any other app')),
     h('button', { class: 'second small', type: 'button', onclick: install }, 'Install'), h('button', { class: 'icon', type: 'button', 'aria-label': 'Not now', onclick: () => { keep.set('no install', 'yes'); showInstall(); toast('You can install it later from your account.'); } }, icon('x', 20)));
 }
 async function install() {
@@ -649,7 +649,7 @@ function removeSheet(m) {
 
 // ---- Getting in: join once with a family link, then log in with name and PIN
 function clear() { over.replaceChildren(); closeSheet(); page.inert = false; document.body.classList.remove('locked'); scrollTo(0, 0); }
-function screen(title, ...kids) { clear(); page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, h('div', {}, h('img', { class: 'logo', src: 'icon.svg', alt: '' }), h('h1', {}, title)), kids))); }
+function screen(title, ...kids) { clear(); page.replaceChildren(h('main', { class: 'hello' }, h('div', { class: 'body' }, h('div', {}, h('img', { class: 'logo', src: 'icon-192.png', alt: '' }), h('h1', {}, title)), kids))); }
 function loading() {
   const bone = (width, height, marginTop) => h('div', { class: 'bone', style: { width, height, marginTop } });
   clear(); page.replaceChildren(h('main', { class: 'opening', role: 'status', 'aria-label': 'Opening the journal' }, bone('130px', '24px', '16px'), h('div', { class: 'row4' }, [0, 1, 2, 3].map(() => h('div', { class: 'bone disc' }))), h('div', { class: 'row4' }, h('div', { class: 'bone disc tiny' }), bone('120px', '14px', '9px')), h('div', { class: 'bone big' }), bone('60%', '14px', '16px'), bone('40%', '14px', '10px')));
