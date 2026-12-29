@@ -30,6 +30,7 @@ const ICON = {
   moon: 'M20 14.300A8.300 8.300 0 0 1 9.700 4a8.300 8.300 0 1 0 10.300 10.300z', tick: 'M5 12.500l4.500 4.500L19 7.500',
   camera: 'M4.500 7.500h3L9 5h6l1.500 2.500h3A1.500 1.500 0 0 1 21 9v8.500a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500V9a1.500 1.500 0 0 1 1.500-1.500zM8.700 13a3.300 3.300 0 1 0 6.600 0a3.300 3.300 0 1 0-6.600 0',
   dots: 'M5.500 12h.01M12 12h.01M18.500 12h.01', stack: 'M8.500 4H18a2 2 0 0 1 2 2v9.500M4 8.500h10.500a1 1 0 0 1 1 1V20H5a1 1 0 0 1-1-1z', pause: 'M8.500 5.500v13M15.500 5.500v13',
+  grow: 'M14 4.500h5.500V10M10 19.500H4.500V14M19.500 4.500l-6 6M4.500 19.500l6-6', again: 'M5.500 12a6.500 6.500 0 1 0 2-4.700M7 3.800v3.800h3.800',
   share: 'M12 15V3.800M8 7.500l4-4 4 4M8 10.500H6v9.500h12v-9.500h-2',
   heart: 'M12 19.800l-7.200-7.100a4.600 4.600 0 0 1 6.500-6.500l.7.700.7-.7a4.600 4.600 0 0 1 6.500 6.500z', play: 'M8 5.200v13.600L19 12z'
 };
@@ -193,6 +194,7 @@ addEventListener('popstate', (e) => {
 });
 function draw(moved) {
   if (!data) return;
+  if (moved) stopVideo();
   if (view.v === 'person') person = view.name;
   const base = PAGES[view.v] ? view.v : under, spot = base === 'person' ? 'person ' + person : base, had = page.firstChild && page.firstChild.dataset && (page.firstChild.dataset.spot || page.firstChild.dataset.base);
   if (had !== spot) {
@@ -270,7 +272,7 @@ function reel(m, full) {
   const slide = (i, k) => {
     const img = photo(i, altFor(m) + (many ? ', ' + (k + 1) + ' of ' + n : ''), k ? null : (r) => { box.style.aspectRatio = r; });
     if (i.kind !== 'video') return full ? h('div', { class: 'slide', onclick: tap(k) }, img) : h('button', { class: 'slide', type: 'button', onclick: tap(k) }, img);
-    const s = h('div', { class: 'slide' }, img, playButton(i, () => s), i.secs ? h('span', { class: 'secs' }, clock(i.secs)) : null); return s;
+    const s = h('div', { class: 'slide' }, img, playButton(i, () => s, null, full ? null : () => go({ v: 'moment', id, at: k, play: true })), i.secs ? h('span', { class: 'secs' }, clock(i.secs)) : null); return s;
   };
   const slides = h('div', { class: 'slides', tabindex: many && full ? 0 : null }, m.items.map(slide)); box.append(slides);
   if (!many) return { box, ready() {} };
@@ -289,14 +291,43 @@ function reel(m, full) {
   slides.addEventListener('scroll', () => tell(at()), { passive: true }); box.append(badge, prev, next);
   return { box, dots, ready(k) { if (k) slides.scrollLeft = k * slides.clientWidth; tell(k); } };
 }
-function playButton(i, spot, onplay) {
+function playButton(i, spot, onplay, expand) {
   return h('button', { class: 'play', type: 'button', 'aria-label': 'Play video', onclick: () => {
     if (!i.plays) return toast('This video is safe in Google Drive, but can’t be played here.');
     if (onplay) onplay();
-    // Without the phone's Google login, so Drive never detours to its sign-in page, which can't open inside the app.
-    spot().replaceChildren(h('iframe', { credentialless: true, src: 'https://drive.google.com/file/d/' + encodeURIComponent(i.id) + '/preview', allow: 'autoplay; fullscreen', allowfullscreen: true, title: 'Video' }));
-    toast('New videos can take a few minutes before they play.');
+    playVideo(i, spot(), expand);
   } }, icon('play', 30, 'currentColor', 'none'));
+}
+// Google Drive streams the video, and its player can't be restyled, only placed.
+// In the feed it is drawn taller than the picture, so its buttons fall outside the frame: tap stops, and the corner button opens the post.
+// Elsewhere, and in browsers that may not start a video by themselves, its buttons stay, drawn small.
+let stopVideo = () => {};
+function playVideo(i, place, expand) {
+  stopVideo();
+  const img = place.querySelector('img'), shape = img && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0;
+  const bare = !!expand && shape > 0 && 'credentialless' in HTMLIFrameElement.prototype;
+  // Without the phone's Google login, so Drive never detours to its sign-in page, which can't open inside the app.
+  const frame = h('iframe', { credentialless: true, src: 'https://drive.google.com/file/d/' + encodeURIComponent(i.id) + '/preview?autoplay=1', allow: 'autoplay; fullscreen', allowfullscreen: true, title: 'Video', tabindex: bare ? -1 : null });
+  const film = h('div', { class: 'film' }, frame, h('span', { class: 'spin' }),
+    bare && h('button', { class: 'tap', type: 'button', 'aria-label': 'Stop video', onclick: () => stopVideo() }),
+    bare && h('button', { class: 'icon grow', type: 'button', 'aria-label': 'Open with controls', onclick: expand }, icon('grow', 20)));
+  const fit = () => {
+    const w = place.clientWidth, t = place.clientHeight; if (!w || !t) return;
+    const wide = bare ? Math.max(w, t * shape) * 1.01 : w, tall = bare ? wide / shape + 240 : t, zoom = Math.max(1, 640 / wide);
+    Object.assign(frame.style, { width: wide * zoom + 'px', height: tall * zoom + 'px', left: (w - wide) / 2 + 'px', top: (t - tall) / 2 + 'px', transform: 'scale(' + 1 / zoom + ')' });
+  };
+  const size = new ResizeObserver(fit), away = new IntersectionObserver((all) => { if (!all[all.length - 1].isIntersecting) stop(); }, { rootMargin: '-25% 0px' });
+  let show = 0, end = 0;
+  const stop = () => {
+    clearTimeout(show); clearTimeout(end); size.disconnect(); away.disconnect(); stopVideo = () => {};
+    const back = film.contains(document.activeElement); film.remove(); if (back) place.querySelector('.play')?.focus({ preventScroll: true });
+  };
+  frame.addEventListener('load', () => {
+    show = setTimeout(() => film.classList.add('on'), 1600);
+    // Drive doesn't say when a video starts or ends: the ring stays a little longer, and the end goes by the video's length.
+    if (bare && i.secs) end = setTimeout(() => film.append(h('button', { class: 'play', type: 'button', 'aria-label': 'Watch again', onclick: () => playVideo(i, place, expand) }, icon('again', 30))), (i.secs + 4) * 1000);
+  }, { once: true });
+  fit(); place.append(film); size.observe(place); if (bare) away.observe(film); stopVideo = stop;
 }
 
 // ---- One post with its comments. From the comment button it opens as a sheet on phones.
@@ -322,6 +353,7 @@ function postPage(moved) {
   card.dots = r.dots;
   over.replaceChildren(h('div', { class: 'veil', onclick: leave }), h('button', { class: 'icon shut', type: 'button', 'aria-label': 'Close', onclick: leave }, icon('x', 28)), card);
   r.ready(view.at || 0); card.focus({ preventScroll: true });
+  if (view.play) { view = { ...view, play: false }; history.replaceState(view, ''); r.box.querySelectorAll('.slide')[view.at || 0]?.querySelector('.play')?.click(); }
 }
 
 // ---- A day as a story
@@ -511,7 +543,7 @@ async function sendAll() {
   try { await awake?.release(); } catch { /* already released */ }
   if (!sent) return draw();
   closeAdd(); view = { v: 'journal' }; history.replaceState(view, ''); cameFrom = null; draw(true);
-  showPost(a.ids[sent]); toast('Shared');
+  showPost(a.ids[sent]); toast(a.files.some((f) => f.kind === 'video') ? 'Shared. The video can take a few minutes before it plays.' : 'Shared');
 }
 const showPost = (id) => { const p = document.getElementById('m-' + id); if (p && !p.previousSibling) scrollTo(0, 0); else if (p) p.scrollIntoView({ block: 'center' }); };
 async function sendOne(f, taken, show) {

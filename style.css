@@ -72,7 +72,18 @@ main[data-base]{padding-bottom:calc(var(--nav) + 24px + var(--b))}
 .slide:active{opacity:1}
 .slide:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .slide img{width:100%;height:100%;object-fit:cover;transition:opacity .3s}
-.slide iframe,.pane iframe{width:100%;height:100%;border:0;background:#000}
+.film{position:absolute;inset:0;overflow:hidden}
+.film iframe{position:absolute;max-width:none;border:0;background:#000;transform-origin:0 0;opacity:0;transition:opacity 1s}
+.film.on iframe{opacity:1}
+.film .tap{position:absolute;inset:0;width:100%;height:100%}
+.film .tap:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.film .grow{position:absolute;right:4px;bottom:4px;color:#fff}
+.film .grow::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(18,18,18,.6)}
+.film .grow svg{position:relative;width:16px;height:16px}
+.film .play{padding-left:0}
+.spin{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .9s linear infinite}
+.film .spin{pointer-events:none;transition:opacity .4s 2s}
+.film.on .spin{opacity:0}
 .count,.secs{position:absolute;top:12px;right:12px;min-width:36px;height:26px;padding:0 10px;border-radius:13px;background:rgba(18,18,18,.72);color:#fff;font-size:12.5px;font-weight:500;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;pointer-events:none}
 .secs{top:auto;right:auto;left:12px;bottom:12px}
 .play{position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:rgba(18,18,18,.66);color:#fff;display:flex;align-items:center;justify-content:center;padding-left:3px}
@@ -273,6 +284,7 @@ legend{float:left;width:100%;padding:0 0 10px;font-weight:600}
 @keyframes pop{40%{transform:scale(1.25)}}
 @keyframes grow{to{transform:none}}
 @keyframes burst{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.1);opacity:1}40%,70%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+@keyframes spin{to{transform:rotate(1turn)}}
 @keyframes wait{to{opacity:.5}}
 
 @media (max-width:767px){
