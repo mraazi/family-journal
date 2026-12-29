@@ -188,6 +188,11 @@ legend{float:left;width:100%;padding:0 0 10px;font-weight:600}
 .tale>footer :first-child{flex:1}
 .tale>footer p{align-self:center;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tale .icon,.tale .act{pointer-events:auto;color:#fff}
+.auto.press .now b{animation-play-state:running}
+.auto .play{display:none}
+.warm{position:absolute;top:0;left:0;width:320px;height:180px;border:0;visibility:hidden;pointer-events:none}
+.pane .film iframe{pointer-events:none}
+.playing .pane .film iframe{pointer-events:auto}
 .playing .zone,.playing .play,.playing>footer{display:none}
 .playing .pane{top:calc(76px + var(--t))}
 

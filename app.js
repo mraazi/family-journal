@@ -302,18 +302,20 @@ function playButton(i, spot, onplay, expand) {
 // In the feed it is drawn taller than the picture, so its buttons fall outside the frame: tap stops, and the corner button opens the post.
 // Elsewhere, and in browsers that may not start a video by themselves, its buttons stay, drawn small.
 let stopVideo = () => {};
-function playVideo(i, place, expand) {
+const selfStart = () => 'credentialless' in HTMLIFrameElement.prototype && navigator.userActivation?.hasBeenActive !== false;
+// In a day's story (started is given) it has no buttons at all, and started tells the story when to run its bar.
+function playVideo(i, place, expand, started) {
   stopVideo();
   const img = place.querySelector('img'), shape = img && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0;
-  const bare = !!expand && shape > 0 && 'credentialless' in HTMLIFrameElement.prototype;
+  const bare = !!(expand || started) && shape > 0 && selfStart();
   // Without the phone's Google login, so Drive never detours to its sign-in page, which can't open inside the app.
   const frame = h('iframe', { credentialless: true, src: 'https://drive.google.com/file/d/' + encodeURIComponent(i.id) + '/preview?autoplay=1', allow: 'autoplay; fullscreen', allowfullscreen: true, title: 'Video', tabindex: bare ? -1 : null });
   const film = h('div', { class: 'film' }, frame, h('span', { class: 'spin' }),
-    bare && h('button', { class: 'tap', type: 'button', 'aria-label': 'Stop video', onclick: () => stopVideo() }),
-    bare && h('button', { class: 'icon grow', type: 'button', 'aria-label': 'Open with controls', onclick: expand }, icon('grow', 20)));
+    bare && expand && h('button', { class: 'tap', type: 'button', 'aria-label': 'Stop video', onclick: () => stopVideo() }),
+    bare && expand && h('button', { class: 'icon grow', type: 'button', 'aria-label': 'Open with controls', onclick: expand }, icon('grow', 20)));
   const fit = () => {
     const w = place.clientWidth, t = place.clientHeight; if (!w || !t) return;
-    const wide = bare ? Math.max(w, t * shape) * 1.01 : w, tall = bare ? wide / shape + 240 : t, zoom = Math.max(1, 640 / wide);
+    const wide = !bare ? w : expand ? Math.max(w, t * shape) * 1.01 : Math.min(w, t * shape), tall = bare ? Math.max(wide / shape, t) + 240 : t, zoom = Math.max(1, 640 / wide);
     Object.assign(frame.style, { width: wide * zoom + 'px', height: tall * zoom + 'px', left: (w - wide) / 2 + 'px', top: (t - tall) / 2 + 'px', transform: 'scale(' + 1 / zoom + ')' });
   };
   const size = new ResizeObserver(fit), away = new IntersectionObserver((all) => { if (!all[all.length - 1].isIntersecting) stop(); }, { rootMargin: '-25% 0px' });
@@ -324,10 +326,11 @@ function playVideo(i, place, expand) {
   };
   frame.addEventListener('load', () => {
     show = setTimeout(() => film.classList.add('on'), 1600);
+    if (started) end = setTimeout(started, 1200);
     // Drive doesn't say when a video starts or ends: the ring stays a little longer, and the end goes by the video's length.
-    if (bare && i.secs) end = setTimeout(() => film.append(h('button', { class: 'play', type: 'button', 'aria-label': 'Watch again', onclick: () => playVideo(i, place, expand) }, icon('again', 30))), (i.secs + 4) * 1000);
+    if (bare && expand && i.secs) end = setTimeout(() => film.append(h('button', { class: 'play', type: 'button', 'aria-label': 'Watch again', onclick: () => playVideo(i, place, expand) }, icon('again', 30))), (i.secs + 4) * 1000);
   }, { once: true });
-  fit(); place.append(film); size.observe(place); if (bare) away.observe(film); stopVideo = stop;
+  fit(); place.append(film); size.observe(place); if (bare && expand) away.observe(film); stopVideo = stop;
 }
 
 // ---- One post with its comments. From the comment button it opens as a sheet on phones.
@@ -362,26 +365,31 @@ function storyPage(moved) {
   const all = ofDay(view.day).flatMap((m) => m.items.map((i) => ({ id: m.id, i })));
   if (!all.length) { view = { v: under }; history.replaceState(view, ''); return draw(true); }
   if (!moved && $('.tale')) { const b = $('.tale .act'), m = live(b.dataset.id); if (m) swap(b, storyHeart(m)); return; }
-  if (moved) held = false;
+  if (moved) { held = false; stopVideo(); }
   const k = Math.min(view.at || 0, all.length - 1), m = live(all[k].id), i = all[k].i;
   const jump = (v) => { view = v; history.replaceState(view, ''); storyPage(true); };
   const later = days().filter((d) => d > view.day && ofDay(d).length)[0], leave = () => { if (view.v === 'story') { view = { v: 'leaving' }; history.back(); } };
   const next = () => k + 1 < all.length ? jump({ ...view, at: k + 1 }) : later ? jump({ v: 'story', day: later }) : leave();
   const prev = () => { if (k) jump({ ...view, at: k - 1 }); };
   if (k === all.length - 1) keep.set('seen ' + view.day, m.id);
-  const stop = (on) => { held = on; tale.classList.toggle('held', on); const n = h('button', { class: 'icon', type: 'button', 'data-f': 'pause', 'aria-label': on ? 'Carry on' : 'Pause', onclick: () => stop(!held) }, icon(on ? 'play' : 'pause', 22, on ? 'currentColor' : 'none')); swap(tale.querySelector('[data-f=pause]'), n); };
+  const stop = (on) => { held = on; tale.classList.toggle('held', on); const n = h('button', { class: 'icon', type: 'button', 'data-f': 'pause', 'aria-label': on ? 'Carry on' : 'Pause', onclick: () => stop(!held) }, icon(on ? 'play' : 'pause', 22, on ? 'currentColor' : 'none')); swap(tale.querySelector('[data-f=pause]'), n); if (film) { if (on) { stopVideo(); tale.classList.remove('auto', 'run'); } else roll(); } };
   let t0 = 0;
   const zone = (cls, label, act) => h('button', { class: 'zone ' + cls, type: 'button', 'aria-label': label, onpointerdown: (e) => { t0 = e.timeStamp; tale.classList.add('press'); }, onpointerup: () => tale.classList.remove('press'), onpointercancel: () => tale.classList.remove('press'), onpointerleave: () => tale.classList.remove('press'), onclick: (e) => { if (e.detail && e.timeStamp - t0 > 350) return; act(); } });
   const img = photo(i, altFor(m)), pane = h('div', { class: 'pane' }, img), run = () => tale.classList.add('run');
+  // Videos start by themselves and the bar follows their length. Pausing stops one, and carrying on starts it again.
+  const film = i.kind === 'video' && i.plays && selfStart(), roll = () => { if (held || !tale.isConnected || !img.naturalWidth) return; tale.classList.add('auto'); playVideo(i, pane, null, i.secs ? run : () => {}); };
   const tale = h('div', { class: 'tale', role: 'dialog', 'aria-modal': 'true', 'aria-label': dayName(view.day), tabindex: -1 }, pane, zone('prev', 'Previous', prev), zone('next', 'Next', next),
     h('div', { class: 'parts', 'aria-hidden': 'true' }, all.map((x, j) => h('i', { class: j < k ? 'full' : j === k ? 'now' : '' }, h('b', { onanimationend: next })))),
     h('header', {}, h('button', { class: 'by', type: 'button', title: 'See all posts by ' + m.by, onclick: () => openPerson(m.by) }, face(m.by), h('span', {}, h('b', {}, m.by), h('span', {}, dayName(view.day) + ', ' + m.taken.slice(11)), m.place && h('span', { class: 'at' }, m.place))),
       h('button', { class: 'icon', type: 'button', 'data-f': 'pause', 'aria-label': 'Pause', onclick: () => stop(!held) }, icon('pause', 22)), h('button', { class: 'icon', type: 'button', 'aria-label': 'Close', onclick: leave }, icon('x', 28))),
-    i.kind === 'video' && playButton(i, () => pane, () => { stop(true); tale.classList.add('playing'); }),
+    film ? h('button', { class: 'play', type: 'button', 'aria-label': 'Play video', onclick: () => stop(false) }, icon('play', 30, 'currentColor', 'none')) : i.kind === 'video' && playButton(i, () => pane, () => { stop(true); tale.classList.add('playing'); }),
     h('footer', {}, m.text ? h('p', {}, m.text) : h('span', {}), storyHeart(m), h('button', { class: 'act', type: 'button', 'aria-label': 'Comments', onclick: () => go({ v: 'moment', id: m.id, talk: true }) }, icon('talk', 28))));
   over.replaceChildren(tale); if (held) stop(true);
-  img.addEventListener('load', run); if (img.complete && img.naturalWidth) run();
+  if (film && i.secs) tale.querySelector('.now b').style.animationDuration = i.secs + 2 + 's';
+  const begin = film ? roll : run; img.addEventListener('load', begin, { once: true }); if (img.complete && img.naturalWidth) { img.removeEventListener('load', begin); begin(); }
   const after = all[k + 1]; if (after && !pics.has(after.i.id)) wantPic(photo(after.i, ''));
+  // Drive's player is slow to load the first time, so it is fetched while the item before is on screen.
+  if (!film && after && after.i.plays && selfStart()) tale.append(h('iframe', { class: 'warm', credentialless: true, src: 'https://drive.google.com/file/d/' + encodeURIComponent(after.i.id) + '/preview', tabindex: -1, 'aria-hidden': 'true', title: '' }));
   tale.focus({ preventScroll: true });
 }
 function storyHeart(m) { const b = heart(m); b.dataset.id = m.id; b.querySelector('span')?.remove(); return b; }
